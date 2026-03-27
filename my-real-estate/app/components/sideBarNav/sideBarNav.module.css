@@ -1,0 +1,68 @@
+.aside{
+    width: 16rem;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    background: var(--color-card);
+    border-right: 1px solid var(--color-border);
+}
+.logo {
+    display: flex;
+    align-items:center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    padding: 0 0.5rem;
+}
+.iconLogo{
+    background: var(--color-accent);
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+}
+.logoText{
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-accent);
+}
+.nav{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.link{
+    display: flex;
+    align-items: center;
+    gap:0.5rem;
+    padding:0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+    color: var(--color-text-muted);
+    text-decoration: none;
+}
+.link:hover {
+    background: var(--color-border);
+    color:white;
+}
+.linkActive{
+    background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+    color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+}
+.icon{
+    width:1.25rem;
+    height: 1.25rem;
+}
+.label{
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+.menuText{
+    font-size: 0.75rem;
+    font-weight: 550;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+    padding: 0 1rem;
+    margin-bottom: 0.5rem;
+    margin-top: 0.5rem;
+}

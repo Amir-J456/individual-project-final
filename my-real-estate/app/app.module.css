@@ -1,0 +1,9 @@
+.container{
+    display: flex;
+    min-height: 100vh;
+    background: var(--color-bg);
+}
+.main{
+    flex:1;
+    padding: 2rem;
+}
