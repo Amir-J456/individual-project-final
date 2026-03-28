@@ -1,58 +1,58 @@
-.loginpage{
+.signInPage{
     display: flex;
     justify-content: center;
     align-items: center;
-    background: var(--color-bg);
+    background: var(--backgroundColour);
     min-height: 100vh;
-    padding: 1rem;
+    padding: 16px;
 }
-.loginContainer{
+.formBox{
     max-width: 420px;
     width: 100%;
 }
-.loginHeader{
+.formText{
     text-align: center;
-    margin-bottom: 2rem;
+    margin-bottom: 32px;
 }
-.loginLogo{
+.logoIcon{
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
     display: inline-flex;
-    border-radius: 0.75rem;
-    padding: 1rem;
+    border-radius: 12px;
+    padding: 16px;
     box-shadow: 0 8px 24px rgba(16,185,129,0.2);
-    margin-bottom: 1rem;
+    margin-bottom: 16px;
 }
 .loginTitle {
-    font-size: 1.75rem;
+    font-size: 28px;
     font-weight: 600;
     background: linear-gradient(135deg, var(--color-accent), var(--color-text-light));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    margin-bottom: 0.5rem;
+    margin-bottom: 8px;
 }
 .subTitle{
     color: var(--color-text-muted);
     font-size: 0.9rem;
 }
-.loginCard{
+.inputFormBox{
     background: var(--color-card);
-    padding: 2rem;
-    border-radius: 0.75rem;
+    padding: 32px;
+    border-radius: 12px;
     box-shadow: 0 2px 32px rgba(0,0,0,0.3);
     border: 1px solid var(--color-border);
 }
-.loginForm{
+.signInFieldBox{
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 20px;
 }
-.loginField{
+.fieldStyles{
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 8px;
 }
 .loginLabel{
     font-size: 0.9rem;
@@ -66,15 +66,15 @@
 }
 .inputIcon{
     position: absolute;
-    left: 0.75rem;
+    left: 12px;
     color: var(--color-text-muted);
     pointer-events: none;
 }
 .inputField{
     width: 100%;
-    padding: 0.75rem 0.75rem 0.75rem 2.5rem;
-    border-radius: 0.5rem;
-    background: var(--color-bg);
+    padding: 12px 12px 12px 40px;
+    border-radius: 8px;
+    background: var(--backgroundColour);
     border: 1px solid var(--color-border);
     color: var(--color-text);
     transition: border 0.2s;
@@ -89,7 +89,7 @@
 }
 .hideButton{
     position: absolute;
-    right: 0.75rem;
+    right: 12px;
     color: var(--color-text-muted);
     background: none;
     border: none;
@@ -105,34 +105,34 @@
     font-size: 0.9rem;
     text-align: center;
 }
-.subButton{
+.signInButton{
     width: 100%;
-    padding: 0.75rem;
+    padding: 12px;
     background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
     color: white;
     border: none;
-    border-radius: 0.5rem;
+    border-radius: 8px;
     cursor: pointer;
     transition: opacity 0.2s;
     font-size: 0.9rem;
     font-weight: 500;
     box-shadow: 0 4px 12px rgba(16,185,129,0.2);
-    margin-top: 0.5rem;
+    margin-top: 8px;
 }
-.subButton:hover{
+.signInButton:hover{
     opacity: 0.9;
 }
-.signupLink{
+.sUpLink{
     text-align: center;
-    margin-top: 1.5rem;
+    margin-top: 24px;
     font-size: 0.9rem;
     color: var(--color-text-muted);
 }
-.loginLink{
+.logLink{
     color: var(--color-accent);
     font-weight: 500;
     text-decoration: none;
 }
-.loginLink:hover{
+.logLink:hover{
     color: var(--color-text-light);
 }

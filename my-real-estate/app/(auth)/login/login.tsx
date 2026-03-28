@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { supabase } from "../../lib/supabase";
-import styles from "./login.module.css";
+import styles from "../../styles/auth.module.css";
 
 export default function Login() {
     const router = useRouter(); 
     const [error, setError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [formData, setFormData] = useState({
         email: '',
@@ -20,6 +21,7 @@ export default function Login() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        setIsLoading(true)
         const {error} = await supabase.auth.signInWithPassword({
             email: formData.email,
             password: formData.password,
@@ -31,19 +33,19 @@ export default function Login() {
         router.push('/')
     }
     return (
-        <div className={styles.loginpage} >
-            <div className={styles.loginContainer}>
+        <div className={styles.signInPage} >
+            <div className={styles.formBox}>
             
-                <div className={styles.loginHeader}>
-                    <div className={styles.loginLogo}>
+                <div className={styles.formText}>
+                    <div className={styles.logoIcon}>
                         <LayoutDashboard size={32} color="white"/>
                     </div>
                     <h1 className={styles.loginTitle}>Welcome Back</h1>
                     <p className={styles.subTitle}>Sign in to your account</p>
                 </div>
-                <div className={styles.loginCard}>
-                    <form onSubmit={handleSubmit} className={styles.loginForm}>
-                        <div className={styles.loginField}>
+                <div className={styles.inputFormBox}>
+                    <form onSubmit={handleSubmit} className={styles.signInFieldBox}>
+                        <div className={styles.fieldStyles}>
                             <label htmlFor="email" className={styles.loginLabel}>Email</label>
                             <div className={styles.inputContainer}>
                                 <Mail size={20} className={styles.inputIcon}/>
@@ -59,7 +61,7 @@ export default function Login() {
                                 />
                             </div>
                         </div>
-                        <div className={styles.loginField}>
+                        <div className={styles.fieldStyles}>
                             <label htmlFor="password" className={styles.loginLabel}>Password</label>
                             <div className={styles.inputContainer}>
                                 <LockIcon size={20} className={styles.inputIcon}/>
@@ -84,12 +86,12 @@ export default function Login() {
                             </div>
                         </div>
                         {error && <p className={styles.onError}>{error}</p>}
-                        <button type="submit" className={styles.subButton}>
+                        <button type="submit" className={styles.signInButton}>
                             Sign In
                         </button>
                     </form>
-                    <p className={styles.signupLink}>
-                        Don't have an account?{' '} <Link href="/signup" className={styles.loginLink}>Sign up</Link>
+                    <p className={styles.sUpLink}>
+                        Don't have an account?{' '} <Link href="/signup" className={styles.logLink}>Sign up</Link>
                     </p>
                 </div>
             </div>
