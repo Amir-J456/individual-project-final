@@ -2,15 +2,22 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: var(--backgroundColour);
+    background: linear-gradient(135deg, var(--backgroundcolor), var(--backgroundcolor), var(--color-accent));
+    background-size: 400% 400%;
+    animation: gradientShift 6s ease infinite;
     min-height: 100vh;
     padding: 16px;
-}
-.formBox{
+} 
+   @keyframes gradientShift {
+        0%{background-position: 0% 20%;}
+        50%{background-position: 50% 50%;}
+        100%{background-position: 0% 70%;}
+    }
+.loginArea{
     max-width: 420px;
     width: 100%;
 }
-.formText{
+.loginText{
     text-align: center;
     margin-bottom: 32px;
 }
@@ -74,7 +81,7 @@
     width: 100%;
     padding: 12px 12px 12px 40px;
     border-radius: 8px;
-    background: var(--backgroundColour);
+    background: var(--backgroundcolor);
     border: 1px solid var(--color-border);
     color: var(--color-text);
     transition: border 0.2s;
@@ -135,4 +142,45 @@
 }
 .logLink:hover{
     color: var(--color-text-light);
+}
+
+.authDiv{
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 16px;
+}
+.googleSignInButton{
+    display: flex;
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--backgroundcolor);
+    color: white;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    font-size: 0.8rem;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(16,185,129,0.2);
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+.mutedButton{
+    background: var(--color-text-muted);
+    cursor: not-allowed;
+}
+.loadingSpinAnim{
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(16,185,129,0.2);
+    border-radius: 50%;
+    display: inline-block; 
+    animation: spin 0.5s linear infinite;
+}
+@keyframes spin{
+    to {transform: rotate(360deg);}
 }

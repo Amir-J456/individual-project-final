@@ -4,10 +4,11 @@ import { Eye, EyeOff, LayoutDashboard, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FcGoogle } from "react-icons/fc";
 import styles from "../../styles/auth.module.css";
 
 export function Signup() {
-    const [formData, setFormData] = useState({
+    const [signupdata, setsignupdata] = useState({
             firstname: '',
             lastname: '',
             email: '',
@@ -20,37 +21,53 @@ export function Signup() {
     const router = useRouter();
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-            setFormData({...formData, [e.target.name]: e.target.value})
+            setsignupdata({...signupdata, [e.target.name]: e.target.value})
         }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (formData.password !== formData.confirmPassword) {
+        if (signupdata.password !== signupdata.confirmPassword) {
             setError('Passwords do not match')
             return
         }
         
-        const { error: authError } = await supabase.auth.signUp({
-            email: formData.email,
-            password: formData.password,
+        const { data : userData, error: authError } = await supabase.auth.signUp({
+            email: signupdata.email,
+            password: signupdata.password,
         })
         if (authError) {
             setError(authError.message)
             return
         }
-        router.push('/')
+        if (userData.user){
+            await supabase.auth.updateUser({
+                data:{
+                    first_name: signupdata.firstname,
+                    last_name: signupdata.lastname,
+                }
+            })
+        }
+        router.push('/onboarding')
+    }
+        const GoogleAuth = async () => {
+            await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: `${window.location.origin}/onboarding`
+            }
+        })
     }
     return (
         <div className={styles.signInPage}>
-            <div className={styles.formBox}>
-                <div className={styles.formText}>
+            <div className={styles.loginArea}>
+                <div className={styles.loginText}>
                     <div className={styles.logoIcon}>
                         <LayoutDashboard size={32} color="white"/>
                     </div>
                     <h1 className={styles.loginTitle}>Create an Account</h1>
                     <p className={styles.subTitle}>Start your managing your property with us!</p>
                 </div>
-                <div className={styles.inputFormBox}>
+                <div className={styles.inputFormBox} style={{marginBottom: 8 }}>
                     <form onSubmit={handleSubmit} className={styles.signInFieldBox}>
                         <div className={styles.fieldStyles}>
                             <label htmlFor="firstname" className={styles.loginLabel}>
@@ -62,7 +79,7 @@ export function Signup() {
                                     type="text"
                                     id="firstname"
                                     name="firstname"
-                                    value={formData.firstname}
+                                    value={signupdata.firstname}
                                     onChange={handleChange}
                                     required
                                     className={styles.inputField}
@@ -80,7 +97,7 @@ export function Signup() {
                                     type="text"
                                     id="lastname"
                                     name="lastname"
-                                    value={formData.lastname}
+                                    value={signupdata.lastname}
                                     onChange={handleChange}
                                     required
                                     className={styles.inputField}
@@ -98,7 +115,7 @@ export function Signup() {
                                     type="email"
                                     id="email"
                                     name="email"
-                                    value={formData.email}
+                                    value={signupdata.email}
                                     onChange={handleChange}
                                     required
                                     className={styles.inputField}
@@ -116,7 +133,7 @@ export function Signup() {
                                     type={showPassword ? 'text' : 'password'}
                                     id="password"
                                     name="password" 
-                                    value={formData.password}
+                                    value={signupdata.password}
                                     onChange={handleChange}
                                     required
                                     className={styles.inputField}
@@ -141,7 +158,7 @@ export function Signup() {
                                     type={showConfirmPassword ? 'text' : 'password'}
                                     id="confirmPassword"
                                     name="confirmPassword"
-                                    value={formData.confirmPassword}
+                                    value={signupdata.confirmPassword}
                                     onChange={handleChange}
                                     required
                                     className={styles.inputField}
@@ -161,6 +178,10 @@ export function Signup() {
                             Create Account
                         </button>
                     </form>
+                        <div className={styles.authDiv}>
+                            <button onClick={GoogleAuth} className={styles.googleSignInButton}>                                                Sign in with Google<FcGoogle size={16}/>
+                            </button>
+                        </div>
                     <p className={styles.sUpLink}>
                         Already have an account? <Link href="/login" className={styles.logLink}> Sign In</Link>
                     </p>

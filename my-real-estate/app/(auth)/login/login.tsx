@@ -3,6 +3,7 @@ import { Eye, EyeOff, LayoutDashboard, Lock as LockIcon, Mail } from "lucide-rea
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FcGoogle } from "react-icons/fc";
 import { supabase } from "../../lib/supabase";
 import styles from "../../styles/auth.module.css";
 
@@ -11,32 +12,50 @@ export default function Login() {
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
-    const [formData, setFormData] = useState({
+    const [logindata, setlogindata] = useState({
         email: '',
         password: '',
     })
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setFormData({...formData, [e.target.name]: e.target.value})
+        setlogindata({...logindata, [e.target.name]: e.target.value})
+        if (error) {
+            setError('');
+        }
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        if (!logindata.email.includes('@')) {
+            setError('Enter a valid email')
+            return
+        }
         setIsLoading(true)
-        const {error} = await supabase.auth.signInWithPassword({
-            email: formData.email,
-            password: formData.password,
+            const {error :signInError} = await supabase.auth.signInWithPassword({ 
+            email: logindata.email,
+            password: logindata.password,
         })
-        if (error) {
-            setError(error.message)
+        setIsLoading(false)
+        if (signInError){
+            setError(signInError.message)
             return
         }
         router.push('/')
+
+    }
+
+    const GoogleAuth = async () => {
+            await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: `${window.location.origin}/`
+            }
+        })
     }
     return (
         <div className={styles.signInPage} >
-            <div className={styles.formBox}>
+            <div className={styles.loginArea}>
             
-                <div className={styles.formText}>
+                <div className={styles.loginText}>
                     <div className={styles.logoIcon}>
                         <LayoutDashboard size={32} color="white"/>
                     </div>
@@ -53,7 +72,7 @@ export default function Login() {
                                     type="email" 
                                     id="email" 
                                     name="email" 
-                                    value={formData.email} 
+                                    value={logindata.email} 
                                     onChange={handleChange} 
                                     className={styles.inputField} 
                                     required 
@@ -69,7 +88,7 @@ export default function Login() {
                                     type={showPassword ? 'text' : 'password'}
                                     id="password"
                                     name="password"
-                                    value={formData.password}
+                                    value={logindata.password}
                                     onChange={handleChange}
                                     className={styles.inputField}
                                     required
@@ -86,10 +105,15 @@ export default function Login() {
                             </div>
                         </div>
                         {error && <p className={styles.onError}>{error}</p>}
-                        <button type="submit" className={styles.signInButton}>
-                            Sign In
+                        <button type="submit" disabled={isLoading} className={`${styles.signInButton} ${isLoading || error ? styles.mutedButton : ''}`}>
+                            {isLoading ? <span className={styles.loadingSpinAnim}/> : 'Sign In'}
                         </button>
                     </form>
+                    <div className={styles.authDiv}>
+                        <button onClick={GoogleAuth} className={styles.googleSignInButton} disabled={isLoading}>
+                            Sign in with Google<FcGoogle size={16}/>
+                        </button>
+                    </div>
                     <p className={styles.sUpLink}>
                         Don't have an account?{' '} <Link href="/signup" className={styles.logLink}>Sign up</Link>
                     </p>
