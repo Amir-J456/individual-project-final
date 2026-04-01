@@ -3,7 +3,7 @@ import { LayoutDashboard } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { navBarItems } from './sideBarNav.models'
-import styles from "./sideBarNav.module.css"
+import styles from './sideBarNav.module.css'
 
 export default function SideBarNav() {
     const paths = usePathname()
@@ -12,7 +12,7 @@ export default function SideBarNav() {
         <aside className={styles.aside}>
             <div className={styles.logo}>
                 <div className={styles.iconLogo}>
-                    <LayoutDashboard size={20} color='white'/>
+                    <LayoutDashboard size={20} color="white" />
                 </div>
                 <span className={styles.logoText}>HomePal</span>
             </div>
@@ -22,7 +22,11 @@ export default function SideBarNav() {
                     const Icon = item.icon
                     const isActive = paths === item.path
                     return (
-                        <Link key={item.path} href={item.path} className={ `${styles.link} ${isActive ? styles.linkActive : ""}` }>
+                        <Link
+                            key={item.path}
+                            href={item.path}
+                            className={`${styles.link} ${isActive ? styles.linkActive : ''}`}
+                        >
                             <Icon className={styles.icon} />
                             <span className={styles.label}>{item.navName}</span>
                         </Link>
@@ -30,6 +34,5 @@ export default function SideBarNav() {
                 })}
             </nav>
         </aside>
-
     )
 }

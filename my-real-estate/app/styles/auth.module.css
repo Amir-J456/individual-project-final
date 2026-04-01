@@ -1,83 +1,102 @@
-.signInPage{
+.signInPage {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(135deg, var(--backgroundcolor), var(--backgroundcolor), var(--color-accent));
+    background: linear-gradient(
+        135deg,
+        var(--backgroundcolor),
+        var(--backgroundcolor),
+        var(--color-accent)
+    );
     background-size: 400% 400%;
     animation: gradientShift 6s ease infinite;
     min-height: 100vh;
     padding: 16px;
-} 
-   @keyframes gradientShift {
-        0%{background-position: 0% 20%;}
-        50%{background-position: 50% 50%;}
-        100%{background-position: 0% 70%;}
+}
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 20%;
     }
-.loginArea{
+    50% {
+        background-position: 50% 50%;
+    }
+    100% {
+        background-position: 0% 70%;
+    }
+}
+.loginArea {
     max-width: 420px;
     width: 100%;
 }
-.loginText{
+.loginText {
     text-align: center;
     margin-bottom: 32px;
 }
-.logoIcon{
+.logoIcon {
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-accent-dark)
+    );
     display: inline-flex;
     border-radius: 12px;
     padding: 16px;
-    box-shadow: 0 8px 24px rgba(16,185,129,0.2);
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
     margin-bottom: 16px;
 }
 .loginTitle {
     font-size: 28px;
     font-weight: 600;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-text-light));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-text-light)
+    );
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
     margin-bottom: 8px;
 }
-.subTitle{
+.subTitle {
     color: var(--color-text-muted);
     font-size: 0.9rem;
 }
-.inputFormBox{
+.inputFormBox {
     background: var(--color-card);
     padding: 32px;
     border-radius: 12px;
-    box-shadow: 0 2px 32px rgba(0,0,0,0.3);
+    box-shadow: 0 2px 32px rgba(0, 0, 0, 0.3);
     border: 1px solid var(--color-border);
 }
-.signInFieldBox{
+.signInFieldBox {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
-.fieldStyles{
+.fieldStyles {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
-.loginLabel{
+.loginLabel {
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--color-text);
 }
-.inputContainer{
+.inputContainer {
     position: relative;
     display: flex;
     align-items: center;
 }
-.inputIcon{
+.inputIcon {
     position: absolute;
     left: 12px;
     color: var(--color-text-muted);
     pointer-events: none;
 }
-.inputField{
+.inputField {
     width: 100%;
     padding: 12px 12px 12px 40px;
     border-radius: 8px;
@@ -88,13 +107,13 @@
     outline: none;
     transition: border-color 0.2s;
 }
-.inputField:focus{
+.inputField:focus {
     border-color: var(--color-accent);
 }
-.inputField::placeholder{
+.inputField::placeholder {
     color: var(--color-text-muted);
 }
-.hideButton{
+.hideButton {
     position: absolute;
     right: 12px;
     color: var(--color-text-muted);
@@ -104,18 +123,22 @@
     display: flex;
     align-items: center;
 }
-.hideButton:hover{
+.hideButton:hover {
     color: var(--color-text);
 }
-.onError{
+.onError {
     color: var(--color-error);
     font-size: 0.9rem;
     text-align: center;
 }
-.signInButton{
+.signInButton {
     width: 100%;
     padding: 12px;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-accent-dark)
+    );
     color: white;
     border: none;
     border-radius: 8px;
@@ -123,35 +146,35 @@
     transition: opacity 0.2s;
     font-size: 0.9rem;
     font-weight: 500;
-    box-shadow: 0 4px 12px rgba(16,185,129,0.2);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
     margin-top: 8px;
 }
-.signInButton:hover{
+.signInButton:hover {
     opacity: 0.9;
 }
-.sUpLink{
+.sUpLink {
     text-align: center;
     margin-top: 24px;
     font-size: 0.9rem;
     color: var(--color-text-muted);
 }
-.logLink{
+.logLink {
     color: var(--color-accent);
     font-weight: 500;
     text-decoration: none;
 }
-.logLink:hover{
+.logLink:hover {
     color: var(--color-text-light);
 }
 
-.authDiv{
+.authDiv {
     border-top: 1px solid var(--color-border);
     display: flex;
     justify-content: center;
     align-items: center;
     margin-top: 16px;
 }
-.googleSignInButton{
+.googleSignInButton {
     display: flex;
     margin-top: 12px;
     padding: 12px;
@@ -164,23 +187,25 @@
     transition: opacity 0.2s;
     font-size: 0.8rem;
     font-weight: 500;
-    box-shadow: 0 4px 12px rgba(16,185,129,0.2);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
     justify-content: center;
     align-items: center;
     gap: 8px;
 }
-.mutedButton{
+.mutedButton {
     background: var(--color-text-muted);
     cursor: not-allowed;
 }
-.loadingSpinAnim{
+.loadingSpinAnim {
     width: 16px;
     height: 16px;
-    border: 2px solid rgba(16,185,129,0.2);
+    border: 2px solid rgba(16, 185, 129, 0.2);
     border-radius: 50%;
-    display: inline-block; 
+    display: inline-block;
     animation: spin 0.5s linear infinite;
 }
-@keyframes spin{
-    to {transform: rotate(360deg);}
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }

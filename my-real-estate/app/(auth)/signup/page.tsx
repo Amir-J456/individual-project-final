@@ -1,7 +1,5 @@
-import { Signup } from "./signup";
+import { Signup } from './signup'
 
 export default function SignupPage() {
-    return (
-        <Signup/>
-    )
+    return <Signup />
 }
