@@ -43,7 +43,8 @@
     display: inline-flex;
     border-radius: 12px;
     padding: 16px;
-    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+    box-shadow: 0 8px 24px
+        color-mix(in srgb, var(--color-accent) 20%, transparent);
     margin-bottom: 16px;
 }
 .loginTitle {
@@ -107,6 +108,14 @@
     outline: none;
     transition: border-color 0.2s;
 }
+
+.inputFieldOnboarding {
+    padding: 12px;
+}
+.inputError {
+    border-color: var(--color-error) !important;
+}
+
 .inputField:focus {
     border-color: var(--color-accent);
 }
@@ -146,7 +155,8 @@
     transition: opacity 0.2s;
     font-size: 0.9rem;
     font-weight: 500;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    box-shadow: 0 4px 12px
+        color-mix(in srgb, var(--color-accent) 20%, transparent);
     margin-top: 8px;
 }
 .signInButton:hover {
@@ -187,7 +197,8 @@
     transition: opacity 0.2s;
     font-size: 0.8rem;
     font-weight: 500;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    box-shadow: 0 4px 12px
+        color-mix(in srgb, var(--color-accent) 20%, transparent);
     justify-content: center;
     align-items: center;
     gap: 8px;
@@ -199,7 +210,7 @@
 .loadingSpinAnim {
     width: 16px;
     height: 16px;
-    border: 2px solid rgba(16, 185, 129, 0.2);
+    border: 2px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
     border-radius: 50%;
     display: inline-block;
     animation: spin 0.5s linear infinite;
@@ -208,4 +219,97 @@
     to {
         transform: rotate(360deg);
     }
+}
+.onBoardingArea {
+    max-width: 600px;
+    width: 100%;
+}
+.featuresBox {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.featuresArea {
+    background: var(--backgroundcolor);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 14px;
+}
+.featuresIconStyling {
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    border-radius: 8px;
+    padding: 8px;
+    display: inline-flex;
+    margin-bottom: 8px;
+}
+.featuresTitle {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+.featureSubtitle {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+.propertyTypeBox {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.propertyTypeButton {
+    background: var(--backgroundcolor);
+    color: var(--color-text-muted);
+    padding: 8px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.propertyTypeButtonActive {
+    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+    color: var(--color-accent);
+}
+.propertyRowButtons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+.propertyRowButtons .signInButton {
+    flex: 1;
+    width: auto;
+}
+.backButton {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: var(--backgroundcolor);
+    color: var(--color-text-muted);
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.backButton:hover {
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
+}
+.summaryBox {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 16px;
+    background: var(--backgroundcolor);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
 }
