@@ -20,9 +20,11 @@ export default function Onboarding() {
     })
 
     const handleSubmit = async () => {
+        setIsLoading(true)
         const {
             data: { user },
         } = await supabase.auth.getUser()
+        console.log(user)
         if (!user) return
         const { error: networkError } = await supabase
             .from('user_property')
@@ -33,6 +35,8 @@ export default function Onboarding() {
                 bedrooms: Number(onboardingFields.bedrooms),
                 property_type: onboardingFields.property_type,
             })
+        console.log(networkError)
+        setIsLoading(false)
         if (networkError) {
             setError(networkError.message)
         }

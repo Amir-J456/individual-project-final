@@ -26,5 +26,5 @@ export async function middleware(req: NextRequest) {
     return authRdir
 }
 export const config = {
-    matcher: ['/', '/documents', '/valuations', '/insights'],
+    matcher: ['/', '/documents', '/valuations', '/insights', '/onboarding'],
 }
