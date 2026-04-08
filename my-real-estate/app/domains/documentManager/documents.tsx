@@ -19,6 +19,7 @@ export default function Documents() {
     const [selectiveTag, setSelectiveTag] = useState('All')
     const [searchTerm, setSearchTerm] = useState('')
     const [error, setError] = useState('')
+    const [isUploadTag, setIsUploadTag] = useState('Other')
 
     const fetchDocumentDetails = async () => {
         const {
@@ -100,6 +101,16 @@ export default function Documents() {
         downloadLink.click()
     }
     useEffect(() => {
+        const preventDragConflict = (e: DragEvent) => e.preventDefault()
+        window.addEventListener('dragover', preventDragConflict)
+        window.addEventListener('drop', preventDragConflict)
+        return () => {
+            window.removeEventListener('dragover', preventDragConflict)
+            window.removeEventListener('drop', preventDragConflict)
+        }
+    }, [])
+
+    useEffect(() => {
         fetchDocumentDetails()
     }, [])
 
@@ -153,8 +164,30 @@ export default function Documents() {
                     </p>
                 </div>
             </div>
+            <select
+                className={styles.uploadTagSelection}
+                value={isUploadTag}
+                onChange={(e) => setIsUploadTag(e.target.value)}
+                onDrag={(e) => e.preventDefault()}
+                onDrop={(e) => e.stopPropagation()}
+            >
+                {DOC_TAGS.map((tag) => (
+                    <option key={tag} value={tag}>
+                        {tag}
+                    </option>
+                ))}
+            </select>
             <div className={styles.uploadArea}>
-                <label className={styles.uploadBox}>
+                <label
+                    className={styles.uploadBox}
+                    onDrag={(e) => e.dataTransfer.files?.[0]}
+                    onDrop={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        const droppedFile = e.dataTransfer.files?.[0]
+                        if (droppedFile) handleUpload(droppedFile, isUploadTag)
+                    }}
+                >
                     <Upload size={32} color="var(--color-text-muted)" />
                     <p>Click to upload or simply drag and drop</p>
                     <p className={styles.muted}>
@@ -167,13 +200,7 @@ export default function Documents() {
                         accept=".pdf,.jpg,.jpeg,.png"
                         onChange={(e) => {
                             const doc = e.target.files?.[0]
-                            if (doc)
-                                handleUpload(
-                                    doc,
-                                    selectiveTag === 'All'
-                                        ? 'Other'
-                                        : selectiveTag
-                                )
+                            if (doc) handleUpload(doc, isUploadTag)
                         }}
                     />
                     {isUploading && <span className={styles.loadingSpinAnim} />}
