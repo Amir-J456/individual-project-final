@@ -1,0 +1,223 @@
+.documentsPage {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 2rem;
+    max-width: 1100px;
+}
+
+.documentsHeader {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.muted {
+    color: var(--color-text-muted);
+}
+
+.onError {
+    color: var(--color-error);
+    font-size: 0.875rem;
+    padding: 10px 14px;
+    background: color-mix(in srgb, var(--color-error) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-error) 20%, transparent);
+}
+.statsRows {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+.statsArea {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 20px;
+}
+.statsLabel {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+}
+.statValue {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+.uploadArea {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 20px;
+}
+.uploadBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    border: 2px dashed var(--color-border);
+    border-radius: 8px;
+    padding: 40px 20px;
+    cursor: pointer;
+    text-align: center;
+    transition:
+        border-color 0.2s,
+        background 0.2s;
+}
+.uploadBox:hover {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 5%, transparent);
+}
+.hiddenInput {
+    display: none;
+}
+.loadingSpinAnim {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+.searchBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+.searchInput {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--color-text);
+    font-size: 0.875rem;
+    width: 100%;
+}
+.searchInput::placeholder {
+    color: var(--color-text-muted);
+}
+.tagFilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.tagButton {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+.tagButton:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+}
+.tagActive {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    color: var(--color-accent);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.tableListContainer {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.tableList {
+    width: 100%;
+    border-collapse: collapse;
+}
+.tableList thead {
+    background: var(--backgroundcolor);
+    border-bottom: 1px solid var(--color-border);
+}
+.tableList th {
+    padding: 10px 20px;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.tableList td {
+    padding: 14px 20px;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border);
+}
+.tableList tr:last-child td {
+    border-bottom: none;
+}
+.tableList tbody tr:hover {
+    background: color-mix(in srgb, var(--color-border) 30%, transparent);
+}
+.docName {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text);
+    font-weight: 500;
+}
+.tagBadge {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    color: var(--color-accent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+.subSection {
+    display: flex;
+    gap: 4px;
+}
+.subSection button {
+    padding: 6px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    transition:
+        background 0.15s,
+        color 0.15s;
+}
+.subSection button:first-child:hover {
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    color: var(--color-accent);
+}
+.subSection button:last-child:hover {
+    background: color-mix(in srgb, var(--color-error) 10%, transparent);
+    color: var(--color-error);
+}
+.emptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 48px 20px;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}

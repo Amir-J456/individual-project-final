@@ -1,6 +1,6 @@
 'use client'
 import { supabase } from '@/app/lib/supabase'
-import { Home, TrendingDown, TrendingUp } from 'lucide-react'
+import { CirclePlus, Home, TrendingDown, TrendingUp } from 'lucide-react'
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -13,6 +13,14 @@ export function Overview() {
         property_type: string
         bedrooms: number
     } | null>(null)
+    const [isEditing, setIsEditing] = useState(false)
+    const [editFields, setEditFields] = useState({
+        address: '',
+        postcode: '',
+        property_type: '',
+        bedrooms: '',
+    })
+    const [isSaving, setIsSaving] = useState(false)
     useEffect(() => {
         const getPropertyData = async () => {
             const {
@@ -23,11 +31,46 @@ export function Overview() {
                 .from('user_property')
                 .select('address, postcode, property_type, bedrooms')
                 .eq('user_id', user.id)
-                .single()
+                .maybeSingle()
             if (propertyInfo) setPropertyFields(propertyInfo)
         }
         getPropertyData()
     }, [])
+    const handleEdit = () => {
+        setEditFields({
+            address: propertyFields?.address || '',
+            postcode: propertyFields?.postcode || '',
+            property_type: propertyFields?.property_type || '',
+            bedrooms: propertyFields?.bedrooms.toString() || '',
+        })
+        setIsEditing(true)
+    }
+    const handleSave = async () => {
+        setIsSaving(true)
+        const {
+            data: { user },
+        } = await supabase.auth.getUser()
+        if (!user) return
+        const { error } = await supabase
+            .from('user_property')
+            .update({
+                address: editFields.address,
+                postcode: editFields.postcode,
+                property_type: editFields.property_type,
+                bedrooms: Number(editFields.bedrooms),
+            })
+            .eq('user_id', user.id)
+        if (!error) {
+            setPropertyFields({
+                address: editFields.address,
+                postcode: editFields.postcode,
+                property_type: editFields.property_type,
+                bedrooms: Number(editFields.bedrooms),
+            })
+            setIsEditing(false)
+        }
+        setIsSaving(false)
+    }
     return (
         <div className={styles.overviewPage}>
             <div>
@@ -65,7 +108,11 @@ export function Overview() {
                     <p className={styles.muted}>
                         Register your property to use more features
                     </p>
-                    <Link href={'/onboarding'} className={styles.navBackground}>
+                    <Link
+                        href={'/onboarding'}
+                        className={styles.addPropertyButton}
+                    >
+                        <CirclePlus size={18} />
                         Register Here
                     </Link>
                 </div>
@@ -79,13 +126,13 @@ export function Overview() {
                         <p className={styles.muted}>{propStat.label}</p>
                         <p>{propStat.value}</p>
                         <p
-                            className={
+                            className={`${styles.analyticsBoard} ${
                                 propStat.trend === 'up'
                                     ? styles.trendUpStyle
                                     : propStat.trend === 'down'
                                       ? styles.trendDownStyle
                                       : styles.muted
-                            }
+                            }`}
                         >
                             {propStat.trend === 'up' && (
                                 <TrendingUp size={12} />

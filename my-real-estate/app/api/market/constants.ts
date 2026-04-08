@@ -12,3 +12,12 @@ export const ukHpi_Url = (month: string) =>
     `https://landregistry.data.gov.uk/data/ukhpi/month/${month}.json`
 
 export const hpiMonth = getHpimonthCalc()
+
+export const getMarketTrend = (hpiData: Record<string, unknown>): number => {
+    const currentHpi = hpiData?.['ukhpi:housePriceIndex'] as number
+    const previousHpi = hpiData?.['ukhpi:housePriceIndexSA'] as number
+    if (!currentHpi || !previousHpi) {
+        return 0
+    }
+    return parseFloat(((currentHpi - previousHpi) / previousHpi).toFixed(4))
+}
