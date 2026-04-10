@@ -4,16 +4,21 @@
     gap: 28px;
 }
 .valuationHeader {
-    font-size: 1.4rem;
-    font-weight: 650;
+    font-size: 1.875rem;
+    font-weight: 700;
     margin-bottom: 4px;
 }
 .muted {
     color: var(--color-text-muted);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
 }
 .onError {
     color: var(--color-error);
+    font-size: 0.875rem;
+    padding: 10px 14px;
+    background: color-mix(in srgb, var(--color-error) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-error) 20%, transparent);
+    border-radius: 8px;
 }
 .valDisclaimer {
     display: flex;
@@ -27,10 +32,10 @@
     color: var(--color-text-muted);
 }
 .card {
-    background: var(--color-card);
+    background: linear-gradient(135deg, var(--color-card) 85%, color-mix(in srgb, var(--color-accent) 6%, var(--color-card)));
     border: 1px solid var(--color-border);
-    border-radius: 10px;
-    padding: 20px;
+    border-radius: 12px;
+    padding: 24px;
 }
 .cardHeader {
     display: flex;
@@ -47,7 +52,7 @@
     border-top: 1px solid var(--color-border);
 }
 .propLabel {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: var(--color-text-muted);
     margin-bottom: 2px;
 }
@@ -55,10 +60,27 @@
     font-size: 0.875rem;
     font-weight: 500;
 }
+.estimatedValueCard {
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--color-accent) 20%, var(--color-card)),
+        color-mix(in srgb, var(--color-accent) 6%, var(--color-card))
+    );
+    border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+    border-radius: 12px;
+    padding: 36px 24px;
+    text-align: center;
+}
 .estimatedValue {
-    font-size: 2.5rem;
-    font-weight: 650;
-    margin-top: 8px;
+    font-size: 2.75rem;
+    font-weight: 700;
+    margin: 10px 0 6px;
+    color: var(--color-text);
+}
+.estimatedSubtext {
+    font-size: 0.8rem;
+    color: var(--color-accent);
+    font-weight: 500;
 }
 .breakdownHeader {
     font-weight: 600;
@@ -84,119 +106,4 @@
 }
 .neg {
     color: var(--color-error);
-}
-.assessmentRow {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-}
-.assessmentArea {
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    padding: 20px;
-    text-align: center;
-}
-.assessmentValue {
-    font-size: 1.5rem;
-    font-weight: 700;
-    margin-top: 4px;
-}
-.categoryGroup {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.categoryLabel {
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05rem;
-    color: var(--color-text-muted);
-}
-.assessmentItem {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    padding: 14px 16px;
-}
-.questionLabel {
-    font-size: 0.875rem;
-    color: var(--color-text);
-    flex: 1;
-}
-.respButton {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0;
-}
-.yesButton {
-    padding: 6px 14px;
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    background: transparent;
-    color: var(--color-text-muted);
-    font-size: 0.8rem;
-    cursor: pointer;
-    transition: border-color 0.15s;
-}
-.yesButton:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-}
-.yesButtonAct {
-    padding: 6px 14px;
-    border: 1px solid var(--color-accent);
-    border-radius: 6px;
-    color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
-    color: var(--color-accent);
-    font-size: 0.8rem;
-    cursor: pointer;
-}
-.noButton {
-    padding: 6px 14px;
-    border-radius: 6px;
-    border: 1px solid var(--color-border);
-    background: transparent;
-    color: var(--color-text-muted);
-    font-size: 0.8rem;
-    cursor: pointer;
-    transition: border-color 0.15s;
-}
-.noButton:hover {
-    border-color: var(--color-error);
-    color: var(--color-error);
-}
-.noButtonAct {
-    padding: 6px 14px;
-    border-radius: 6px;
-    border: 1px solid var(--color-error);
-    background: color-mix(in srgb, var(--color-error) 15%, transparent);
-    color: var(--color-error);
-    font-size: 0.8rem;
-    cursor: pointer;
-}
-.saveButton {
-    padding: 10px 24px;
-    border: none;
-    border-radius: 8px;
-    background: var(--color-accent);
-    color: white;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.2s;
-    align-self: flex-start;
-}
-.saveButton:hover {
-    opacity: 0.85;
-}
-.saveButton:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
 }

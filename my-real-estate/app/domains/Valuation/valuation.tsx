@@ -3,11 +3,7 @@ import { getMarketTrend } from '@/app/api/market/constants'
 import { supabase } from '@/app/lib/supabase'
 import { AlertCircle, Home } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import {
-    ASSESSMENT_ITEMS,
-    PropertyDetails,
-    ValuationRecord,
-} from './valuation.models'
+import { PropertyDetails, ValuationRecord } from './valuation.models'
 import styles from './valuation.module.css'
 
 export function Valuation() {
@@ -18,40 +14,7 @@ export function Valuation() {
     const [error, setError] = useState('')
     const [propertyBreakdown, setPropertyBreakdown] =
         useState<ValuationRecord | null>(null)
-    const [assessmentResp, setAssessmentResp] = useState<
-        Record<string, 'yes' | 'no' | null>
-    >({})
-    const [isSaving, setIsSaving] = useState(false)
 
-    const handleResponse = (id: string, value: 'yes' | 'no') => {
-        setAssessmentResp((prev) => ({ ...prev, [id]: value }))
-    }
-    const handleSaveAssessment = async () => {
-        setIsSaving(true)
-        const {
-            data: { user },
-        } = await supabase.auth.getUser()
-        if (!user) {
-            setIsSaving(false)
-            return
-        }
-        const yesCount = Object.values(assessmentResp).filter(
-            (r) => r == 'yes'
-        ).length
-        const adjustmentPerc = parseFloat(
-            ((yesCount / ASSESSMENT_ITEMS.length) * 0.1).toFixed(4)
-        )
-        await supabase.from('property_valuations').upsert(
-            {
-                user_id: user.id,
-                ratings: { assessmentResp, adjustmentPercent: adjustmentPerc },
-                estimated_value: propertyBreakdown?.estimatedValue ?? null,
-            },
-            { onConflict: 'user_id' }
-        )
-        setIsSaving(false)
-        await fetchValuation()
-    }
     const fetchValuation = async () => {
         setIsLoading(true)
         const {
@@ -110,7 +73,7 @@ export function Valuation() {
         )
         setPropertyBreakdown({
             basePrice: baseHousePrice,
-            marketTrendPercentage: marketTrendPercentage,
+            marketTrendPercentage,
             conditionAdjustment: conditionAdj,
             estimatedValue: Math.round(
                 baseHousePrice * (1 + marketTrendPercentage + conditionAdj)
@@ -118,23 +81,10 @@ export function Valuation() {
         })
         setIsLoading(false)
     }
+
     useEffect(() => {
         fetchValuation()
     }, [])
-
-    const answeredCount = Object.values(assessmentResp).filter(Boolean).length
-    const yesCount = Object.values(assessmentResp).filter(
-        (r) => r == 'yes'
-    ).length
-    const adjustmentPercent =
-        answeredCount === 0
-            ? 0
-            : parseFloat(
-                  ((yesCount / ASSESSMENT_ITEMS.length) * 0.1).toFixed(4)
-              )
-    const valueImpact =
-        answeredCount === 0 ? '-' : `+${(adjustmentPercent * 100).toFixed(1)}%`
-    const impactStyle = answeredCount === 0 ? styles.propLabel : styles.pos
 
     return (
         <div className={styles.valuationPage}>
@@ -147,13 +97,14 @@ export function Valuation() {
             </div>
 
             <div className={styles.valDisclaimer}>
-                <AlertCircle size={18} color="var(--color-accent)" />
+                <AlertCircle size={18} color="var(--color-accent)" style={{ flexShrink: 0 }} />
                 <p>
                     This valuation is for informational purposes only based on
                     HM Land Registry data and does not constitute a
                     formal/professional property valuation.
                 </p>
             </div>
+
             {isLoading && (
                 <p className={styles.muted}>Calculating valuation...</p>
             )}
@@ -163,35 +114,40 @@ export function Valuation() {
                 <div className={styles.card}>
                     <div className={styles.cardHeader}>
                         <Home size={18} color="var(--color-accent)" />
-                        <span>Your Property valuation</span>
+                        <span>Your Property</span>
                     </div>
-                    <p>{propertyValue?.address}</p>
-                    <p className={styles.muted}>{propertyValue?.postcode}</p>
+                    <p>{propertyValue.address}</p>
+                    <p className={styles.muted}>{propertyValue.postcode}</p>
                     <div className={styles.propertyRow}>
                         <div>
                             <p className={styles.propLabel}>Type</p>
                             <p className={styles.propValue}>
-                                {propertyValue?.property_type}
+                                {propertyValue.property_type}
                             </p>
                         </div>
                         <div>
                             <p className={styles.propLabel}>Bedrooms</p>
                             <p className={styles.propValue}>
-                                {propertyValue?.bedrooms}
+                                {propertyValue.bedrooms}
                             </p>
                         </div>
                     </div>
                 </div>
             )}
+
             {propertyBreakdown && (
                 <>
-                    <div>
+                    <div className={styles.estimatedValueCard}>
                         <p className={styles.muted}>Estimated Market Value</p>
                         <h2 className={styles.estimatedValue}>
                             £
-                            {propertyBreakdown?.estimatedValue?.toLocaleString()}
+                            {propertyBreakdown.estimatedValue.toLocaleString()}
                         </h2>
+                        <p className={styles.estimatedSubtext}>
+                            Based on HM Land Registry data
+                        </p>
                     </div>
+
                     <div className={styles.card}>
                         <h3 className={styles.breakdownHeader}>
                             Valuation Breakdown
@@ -210,10 +166,7 @@ export function Valuation() {
                                 {propertyBreakdown.marketTrendPercentage >= 0
                                     ? '+'
                                     : ''}
-                                {propertyBreakdown.marketTrendPercentage?.toFixed(
-                                    2
-                                )}
-                                %)
+                                {propertyBreakdown.marketTrendPercentage.toFixed(2)}%)
                             </span>
                             <span
                                 className={
@@ -272,97 +225,6 @@ export function Valuation() {
                     </div>
                 </>
             )}
-            <div className={styles.assessmentRow}>
-                <div className={styles.assessmentArea}>
-                    <p className={styles.propLabel}>Condition Score</p>
-                    <p className={styles.assessmentValue}>
-                        {
-                            Object.values(assessmentResp).filter(
-                                (r) => r === 'yes'
-                            ).length
-                        }{' '}
-                        / {ASSESSMENT_ITEMS.length}
-                    </p>
-                </div>
-                <div className={styles.assessmentArea}>
-                    <p className={styles.propLabel}> Progress</p>
-                    <p className={styles.assessmentValue}>
-                        {Math.round(
-                            (Object.values(assessmentResp).filter(Boolean)
-                                .length /
-                                ASSESSMENT_ITEMS.length) *
-                                100
-                        )}
-                        %
-                    </p>
-                    <p className={styles.propLabel}>
-                        {Object.values(assessmentResp).filter(Boolean).length}{' '}
-                        of {ASSESSMENT_ITEMS.length} answered
-                    </p>
-                </div>
-                <div className={styles.assessmentArea}>
-                    <p className={styles.propLabel}>Value Impact</p>
-                    <p className={impactStyle}>{valueImpact}</p>
-                </div>
-            </div>
-            <p className={styles.muted}>
-                Your condition score adjusts the base valuation proportionally -
-                12/12 yes adds up to +10%, 0/12 results in no adjustment.
-            </p>
-            {Object.entries(
-                ASSESSMENT_ITEMS.reduce(
-                    (acc, item) => {
-                        if (!acc[item.category]) acc[item.category] = []
-                        acc[item.category].push(item)
-                        return acc
-                    },
-                    {} as Record<string, typeof ASSESSMENT_ITEMS>
-                )
-            ).map(([category, items]) => (
-                <div key={category} className={styles.categoryGroup}>
-                    <p className={styles.categoryLabel}>{category}</p>
-                    {items.map((item) => (
-                        <div key={item.id} className={styles.assessmentItem}>
-                            <p className={styles.questionLabel}>
-                                {item.question}
-                            </p>
-                            <div className={styles.respButton}>
-                                <button
-                                    onClick={() =>
-                                        handleResponse(item.id, 'yes')
-                                    }
-                                    className={
-                                        assessmentResp[item.id] === 'yes'
-                                            ? styles.yesButtonAct
-                                            : styles.yesButton
-                                    }
-                                >
-                                    Yes
-                                </button>
-                                <button
-                                    onClick={() =>
-                                        handleResponse(item.id, 'no')
-                                    }
-                                    className={
-                                        assessmentResp[item.id] === 'no'
-                                            ? styles.noButtonAct
-                                            : styles.noButton
-                                    }
-                                >
-                                    No
-                                </button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            ))}
-            <button
-                onClick={handleSaveAssessment}
-                disabled={isSaving || answeredCount === 0}
-                className={styles.saveButton}
-            >
-                {isSaving ? 'Saving...' : 'Save'}
-            </button>
         </div>
     )
 }

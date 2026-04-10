@@ -52,7 +52,7 @@ export const ASSESSMENT_ITEMS = [
     {
         id: 'electrical',
         category: 'Systems',
-        question: 'Electrcial wiring is up to modern standards',
+        question: 'Electrical wiring is up to modern standards',
     },
     {
         id: 'kitchen',

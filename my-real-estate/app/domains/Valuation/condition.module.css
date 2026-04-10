@@ -1,0 +1,277 @@
+.conditionPage {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+.conditionHeader {
+    font-size: 1.875rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+.muted {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+.pos {
+    color: var(--color-accent);
+}
+.mid {
+    color: #f59e0b;
+}
+.neg {
+    color: var(--color-error);
+}
+.noticeBanner {
+    display: flex;
+    gap: 12px;
+    background: color-mix(in srgb, #f59e0b 8%, transparent);
+    border: 1px solid color-mix(in srgb, #f59e0b 25%, transparent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    align-items: flex-start;
+}
+.noticeTitle {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fbbf24;
+    margin-bottom: 4px;
+}
+.scoreOverview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+.scoreCell {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+}
+.scoreCellLabel {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+}
+.scoreCellValue {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+.scoreLabel {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.startButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--color-accent) 30%, transparent);
+    transition: opacity 0.2s;
+    align-self: flex-start;
+}
+.startButton:hover {
+    opacity: 0.9;
+}
+.storyCard {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.progressRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.progressLabel {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+}
+.categoryPill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    color: var(--color-accent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+.progressTrack {
+    height: 4px;
+    background: var(--color-border);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.progressFill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-text-light));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+.questionText {
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--color-text);
+    padding: 8px 0;
+}
+.responseButtons {
+    display: flex;
+    gap: 12px;
+}
+.yesButton {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+    background: var(--backgroundcolor);
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.yesButton:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+.yesButtonAct {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    color: var(--color-accent);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+.noButton {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+    background: var(--backgroundcolor);
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.noButton:hover {
+    border-color: var(--color-error);
+    color: var(--color-error);
+}
+.noButtonAct {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--color-error);
+    background: color-mix(in srgb, var(--color-error) 15%, transparent);
+    color: var(--color-error);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-error) 20%, transparent);
+}
+.backButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    align-self: flex-start;
+}
+.backButton:hover {
+    color: var(--color-text);
+    border-color: var(--color-text-muted);
+}
+.resultsSection {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.summaryCard {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 20px;
+}
+.summaryText {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+}
+.actionRow {
+    display: flex;
+    gap: 12px;
+}
+.retakeButton {
+    padding: 10px 20px;
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.retakeButton:hover {
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
+}
+.saveButton {
+    padding: 10px 24px;
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent) 25%, transparent);
+    transition: opacity 0.2s;
+}
+.saveButton:hover {
+    opacity: 0.9;
+}
+.saveButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
