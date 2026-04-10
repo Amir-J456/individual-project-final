@@ -6,63 +6,200 @@
     padding: 16px;
     background: var(--color-card);
     border-right: 1px solid var(--color-border);
+    justify-content: space-between;
 }
 .logo {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 32px;
-    padding: 0 8px;
+    margin-bottom: 24px;
+    padding: 8px;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 20px;
 }
 .iconLogo {
-    background: var(--color-accent);
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
     padding: 8px;
     border-radius: 8px;
+    flex-shrink: 0;
 }
 .logoText {
     font-size: 20px;
     font-weight: 700;
-    color: var(--color-accent);
+    background: linear-gradient(135deg, var(--color-accent), var(--color-text-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 .nav {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
 }
 .link {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
+    gap: 10px;
+    padding: 10px 14px;
     border-radius: 8px;
     transition: all 0.2s;
     color: var(--color-text-muted);
     text-decoration: none;
 }
 .link:hover {
-    background: var(--color-border);
-    color: white;
+    background: color-mix(in srgb, var(--color-border) 60%, transparent);
+    color: var(--color-text);
 }
 .linkActive {
-    background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
     color: var(--color-accent);
-    border: 1px solid var(--color-accent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 .icon {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
 }
 .label {
     font-size: 14px;
     font-weight: 500;
 }
 .menuText {
-    font-size: 12px;
-    font-weight: 550;
+    font-size: 11px;
+    font-weight: 600;
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05rem;
-    padding: 0 16px;
+    padding: 0 14px;
     margin-bottom: 8px;
-    margin-top: 8px;
+}
+.quickStatsSection {
+    margin-top: 24px;
+}
+.quickStatsLabel {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+    padding: 0 14px;
+    margin-bottom: 8px;
+}
+.quickStatsBox {
+    background: var(--backgroundcolor);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 1px solid var(--color-border);
+}
+.quickStatRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+.quickStatValue {
+    font-weight: 600;
+    color: var(--color-accent);
+    font-size: 13px;
+}
+.bottomSection {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+}
+.bottomButton {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: none;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+.bottomButton:hover {
+    background: color-mix(in srgb, var(--color-border) 60%, transparent);
+    color: var(--color-text);
+}
+.bottomButtonActive {
+    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    color: var(--color-accent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+.notifBadge {
+    margin-left: auto;
+    background: var(--color-accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+}
+.userProfile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--backgroundcolor);
+    border-radius: 10px;
+    margin-top: 6px;
+    border: 1px solid var(--color-border);
+}
+.userAvatar {
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    padding: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.userInfo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.userName {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.userEmailText {
+    font-size: 11px;
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.logoutButton {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: color 0.15s;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+.logoutButton:hover {
+    color: var(--color-error);
 }
