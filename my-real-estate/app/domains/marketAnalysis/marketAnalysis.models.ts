@@ -14,3 +14,8 @@ export interface MonthlyMarketTrend {
     averagePrice: number
     volume: number
 }
+export interface YearlyMarketTrend {
+    year: string
+    averagePrice: number
+    volume: number
+}

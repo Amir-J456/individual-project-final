@@ -19,19 +19,49 @@ import {
     MonthlyMarketTrend,
     PropertyTypeInfo,
     TransactionData,
+    YearlyMarketTrend,
 } from './marketAnalysis.models'
 import styles from './marketAnalysis.module.css'
 
+function PlainTick({
+    x,
+    y,
+    payload,
+}: {
+    x?: number
+    y?: number
+    payload?: { value: unknown }
+}) {
+    return (
+        <g transform={`translate(${x},${y})`}>
+            <text
+                x={0}
+                y={0}
+                dy={16}
+                textAnchor="middle"
+                fill="var(--color-text-muted)"
+                fontSize={11}
+            >
+                {String(payload?.value ?? '')}
+            </text>
+        </g>
+    )
+}
+
 export default function MarketAnalysisInsights() {
     const [postcode, setPostcode] = useState('')
+    const [chartView, setChartView] = useState<'months' | 'years'>('months')
     const [monthlyMarketTrends, setMonthlyMarketTrends] = useState<
         MonthlyMarketTrend[]
+    >([])
+    const [yearlyMarketTrends, setYearlyMarketTrends] = useState<
+        YearlyMarketTrend[]
     >([])
     const [propTypeInfo, setPropTypeInfo] = useState<PropertyTypeInfo[]>([])
     const [recentSales, setRecentSales] = useState<TransactionData[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [isError, setIsError] = useState('')
-    const [totalTransacitons, setTotalTransactions] = useState(0)
+    const [totalTransactions, setTotalTransactions] = useState(0)
     const [areaAvgPrice, setAreaAvgPrice] = useState(0)
     const [marketTrend, setMarketTrend] = useState(0)
 
@@ -46,7 +76,7 @@ export default function MarketAnalysisInsights() {
         }
         const { data: propertyInfo } = await supabase
             .from('user_property')
-            .select('postcode')
+            .select('postcode, property_type')
             .eq('user_id', user.id)
             .maybeSingle()
         if (!propertyInfo) {
@@ -95,19 +125,93 @@ export default function MarketAnalysisInsights() {
             )
         )
 
+        const MO = [
+            'Jan',
+            'Feb',
+            'Mar',
+            'Apr',
+            'May',
+            'Jun',
+            'Jul',
+            'Aug',
+            'Sep',
+            'Oct',
+            'Nov',
+            'Dec',
+        ]
+
+        // Extract a plain string from an RDF value or string
+        const extractDate = (raw: unknown): string => {
+            if (typeof raw === 'string') return raw
+            if (raw && typeof raw === 'object' && '_value' in raw)
+                return String((raw as Record<string, unknown>)._value)
+            return ''
+        }
+
+        // Normalise any date string to "YYYY-MM" using regex first, Date fallback
+        const toYYYYMM = (dateStr: string): string => {
+            const iso = dateStr.match(/^(\d{4})-(\d{2})/)
+            if (iso) return `${iso[1]}-${iso[2]}`
+            const d = new Date(dateStr)
+            if (!isNaN(d.getTime())) {
+                const y = d.getFullYear()
+                const m = String(d.getMonth() + 1).padStart(2, '0')
+                return `${y}-${m}`
+            }
+            return ''
+        }
+
+        // "2024-03" → "Mar 2024" using static array — no Date objects, no locale issues
+        const fmtMonth = (yyyymm: string) => {
+            const [y, m] = yyyymm.split('-')
+            const idx = parseInt(m, 10) - 1
+            if (!y || idx < 0 || idx > 11) return yyyymm
+            return `${MO[idx]} ${y}`
+        }
+
         const monthMap: Record<string, { total: number; count: number }> = {}
+        const yearMap: Record<string, { total: number; count: number }> = {}
+
         transactionData.forEach((t) => {
-            const month = t.transactionDate?.slice(0, 7)
-            if (!month || !t.pricePaid) return
-            if (!monthMap[month]) monthMap[month] = { total: 0, count: 0 }
-            monthMap[month].total += t.pricePaid
-            monthMap[month].count += 1
+            const dateStr = extractDate(t.transactionDate)
+            if (!dateStr || !t.pricePaid) return
+            const yyyymm = toYYYYMM(dateStr)
+            if (!yyyymm) return
+            const year = yyyymm.slice(0, 4)
+            if (!monthMap[yyyymm]) monthMap[yyyymm] = { total: 0, count: 0 }
+            monthMap[yyyymm].total += t.pricePaid
+            monthMap[yyyymm].count += 1
+            if (!yearMap[year]) yearMap[year] = { total: 0, count: 0 }
+            yearMap[year].total += t.pricePaid
+            yearMap[year].count += 1
         })
-        setMonthlyMarketTrends(
-            Object.entries(monthMap)
+
+        // month view — 12 months up to and including the most recent transaction
+        const sortedMonths = Object.keys(monthMap).sort()
+        const latestMonth = sortedMonths[sortedMonths.length - 1] // e.g. "2021-09"
+        const [latestY, latestM] = latestMonth.split('-').map(Number)
+        const recentMonths = new Set(
+            sortedMonths.filter((m) => {
+                const [y, mo] = m.split('-').map(Number)
+                const diffMonths = (latestY - y) * 12 + (latestM - mo)
+                return diffMonths >= 0 && diffMonths < 12
+            })
+        )
+
+        const monthlyData = Object.entries(monthMap)
+            .filter(([m]) => recentMonths.has(m))
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([m, { total, count }]) => ({
+                month: fmtMonth(m),
+                averagePrice: Math.round(total / count),
+                volume: count,
+            }))
+        setMonthlyMarketTrends(monthlyData)
+        setYearlyMarketTrends(
+            Object.entries(yearMap)
                 .sort(([a], [b]) => a.localeCompare(b))
-                .map(([month, { total, count }]) => ({
-                    month,
+                .map(([year, { total, count }]) => ({
+                    year,
                     averagePrice: Math.round(total / count),
                     volume: count,
                 }))
@@ -131,17 +235,36 @@ export default function MarketAnalysisInsights() {
         )
         setIsLoading(false)
     }
+    const handleRefresh = async () => {
+        if (!postcode) return
+        await supabase
+            .from('property_market_info')
+            .delete()
+            .eq('postcode', postcode)
+        fetchMarketInsights()
+    }
+
     useEffect(() => {
         fetchMarketInsights()
     }, [])
     return (
         <div className={styles.analysisPage}>
-            <div>
-                <h1 className={styles.analysisHeader}>Market Analysis</h1>
-                <p className={styles.muted}>
-                    This analysis is based on data retrieved from HM Land
-                    Registry
-                </p>
+            <div className={styles.analysisPageHeader}>
+                <div>
+                    <h1 className={styles.analysisHeader}>Market Analysis</h1>
+                    <p className={styles.muted}>
+                        This analysis is based on data retrieved from HM Land
+                        Registry
+                    </p>
+                </div>
+                {postcode && !isLoading && (
+                    <button
+                        className={styles.refreshButton}
+                        onClick={handleRefresh}
+                    >
+                        Refresh Data
+                    </button>
+                )}
             </div>
             {isLoading && (
                 <p className={styles.muted}>Loading market data...</p>
@@ -161,14 +284,25 @@ export default function MarketAnalysisInsights() {
                                 </p>
                                 <p
                                     className={`${styles.analysisValue} ${marketTrend >= 0 ? styles.pos : styles.neg}`}
-                                ></p>
+                                >
+                                    {marketTrend >= 0 ? '+' : ''}
+                                    {(marketTrend * 100).toFixed(1)}%
+                                </p>
                             </div>
                             <div>
                                 <p className={styles.analysisRowLabel}>
-                                    Sales analysed
+                                    Area Avg Price
                                 </p>
                                 <p className={styles.analysisValue}>
-                                    {totalTransacitons}
+                                    £{areaAvgPrice.toLocaleString()}
+                                </p>
+                            </div>
+                            <div>
+                                <p className={styles.analysisRowLabel}>
+                                    Sales Analysed
+                                </p>
+                                <p className={styles.analysisValue}>
+                                    {totalTransactions}
                                 </p>
                             </div>
                             <div>
@@ -181,7 +315,8 @@ export default function MarketAnalysisInsights() {
                             </div>
                         </div>
                     </div>
-                    {monthlyMarketTrends.length > 0 && (
+                    {(monthlyMarketTrends.length > 0 ||
+                        yearlyMarketTrends.length > 0) && (
                         <div className={styles.analysisArea}>
                             <div className={styles.analysisAreaHeader}>
                                 <TrendingUp
@@ -189,16 +324,43 @@ export default function MarketAnalysisInsights() {
                                     color="var(--color-accent)"
                                 />
                                 <span>Price Trends</span>
+                                <div className={styles.chartTabs}>
+                                    <button
+                                        className={`${styles.chartTab} ${chartView === 'months' ? styles.chartTabActive : ''}`}
+                                        onClick={() => setChartView('months')}
+                                    >
+                                        Monthly
+                                    </button>
+                                    <button
+                                        className={`${styles.chartTab} ${chartView === 'years' ? styles.chartTabActive : ''}`}
+                                        onClick={() => setChartView('years')}
+                                    >
+                                        Yearly
+                                    </button>
+                                </div>
                             </div>
                             <ResponsiveContainer width="100%" height={200}>
-                                <LineChart data={monthlyMarketTrends}>
+                                <LineChart
+                                    data={
+                                        (chartView === 'months'
+                                            ? monthlyMarketTrends
+                                            : yearlyMarketTrends) as object[]
+                                    }
+                                >
                                     <CartesianGrid
                                         strokeDasharray="3 3"
                                         stroke="var(--color-border)"
                                     />
                                     <XAxis
-                                        dataKey="month"
-                                        tick={{ fontSize: 11 }}
+                                        dataKey={
+                                            chartView === 'months'
+                                                ? 'month'
+                                                : 'year'
+                                        }
+                                        interval="preserveStartEnd"
+                                        type="category"
+                                        scale="band"
+                                        tick={<PlainTick />}
                                     />
                                     <YAxis
                                         tickFormatter={(v) =>
@@ -211,6 +373,24 @@ export default function MarketAnalysisInsights() {
                                             `£${Number(v).toLocaleString()}`,
                                             'Avg Price',
                                         ]}
+                                        labelFormatter={(label) =>
+                                            String(label)
+                                        }
+                                        contentStyle={{
+                                            background: 'var(--color-card)',
+                                            border: '1px solid var(--color-border)',
+                                            borderRadius: '10px',
+                                            fontSize: '13px',
+                                            padding: '8px 14px',
+                                        }}
+                                        labelStyle={{
+                                            color: 'var(--color-text-muted)',
+                                            marginBottom: '4px',
+                                            fontSize: '12px',
+                                        }}
+                                        itemStyle={{
+                                            color: 'var(--color-accent)',
+                                        }}
                                     />
                                     <Line
                                         type="monotone"
@@ -257,7 +437,17 @@ export default function MarketAnalysisInsights() {
                                         contentStyle={{
                                             background: 'var(--color-card)',
                                             border: '1px solid var(--color-border)',
-                                            borderRadius: 8,
+                                            borderRadius: '10px',
+                                            fontSize: '13px',
+                                            padding: '8px 14px',
+                                        }}
+                                        labelStyle={{
+                                            color: 'var(--color-text-muted)',
+                                            marginBottom: '4px',
+                                            fontSize: '12px',
+                                        }}
+                                        itemStyle={{
+                                            color: 'var(--color-accent)',
                                         }}
                                     />
                                     <Bar

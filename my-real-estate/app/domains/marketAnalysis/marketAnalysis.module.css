@@ -3,6 +3,29 @@
     flex-direction: column;
     gap: 28px;
 }
+.analysisPageHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+.refreshButton {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--backgroundcolor);
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.refreshButton:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
 .analysisHeader {
     font-size: 22px;
     font-weight: 650;
@@ -29,10 +52,40 @@
     font-weight: 500;
     margin-bottom: 20px;
 }
+.chartTabs {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+    background: var(--backgroundcolor);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 3px;
+}
+.chartTab {
+    padding: 4px 14px;
+    border-radius: 999px;
+    border: none;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.chartTab:hover {
+    color: var(--color-text);
+}
+.chartTabActive {
+    background: var(--color-accent);
+    color: white;
+}
 .analysisRow {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 20px;
+}
+.analysisTable tbody tr:hover {
+    background: color-mix(in srgb, var(--color-border) 40%, transparent);
 }
 .analysisRowLabel {
     font-size: 12px;
