@@ -32,5 +32,33 @@ export const DOMAIN_FEATURES = [
 export const ONBOARDING_FLOW = [
     'Welcome',
     'Your property details',
+    'Your goals',
     'Thanks, you are all set!',
+]
+
+export const GOALS = [
+    {
+        id: 'sell',
+        label: "I'm looking to sell soon",
+        description:
+            'Get valuation estimates and market insights to price competitively',
+    },
+    {
+        id: 'track',
+        label: "Track my property's value",
+        description:
+            'Monitor your investment and stay informed on local market trends',
+    },
+    {
+        id: 'documents',
+        label: 'Manage my documents',
+        description:
+            'Keep deeds, certificates, and important files organised in one place',
+    },
+    {
+        id: 'condition',
+        label: "Assess my property's condition",
+        description:
+            'Identify improvements that can increase value and buyer confidence',
+    },
 ]

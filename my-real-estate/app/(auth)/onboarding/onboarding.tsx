@@ -1,10 +1,10 @@
 'use client'
 import { supabase } from '@/app/lib/supabase'
-import { ChevronLeft, ChevronRight, LayoutDashboard } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, LayoutDashboard } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import styles from '../../styles/auth.module.css'
-import { DOMAIN_FEATURES, PROPERTY_TYPES } from './constants'
+import { DOMAIN_FEATURES, GOALS, PROPERTY_TYPES } from './constants'
 
 export default function Onboarding() {
     const router = useRouter()
@@ -12,6 +12,7 @@ export default function Onboarding() {
     const [error, setError] = useState('')
     const [isloading, setIsLoading] = useState(false)
     const [subAttempt, setSubAttempt] = useState(false)
+    const [selectedGoals, setSelectedGoals] = useState<string[]>([])
     const [onboardingFields, setOnboardingFields] = useState({
         address: '',
         postcode: '',
@@ -19,12 +20,17 @@ export default function Onboarding() {
         property_type: '',
     })
 
+    const toggleGoal = (id: string) => {
+        setSelectedGoals((prev) =>
+            prev.includes(id) ? prev.filter((g) => g !== id) : [...prev, id]
+        )
+    }
+
     const handleSubmit = async () => {
         setIsLoading(true)
         const {
             data: { user },
         } = await supabase.auth.getUser()
-        console.log(user)
         if (!user) return
         const { error: networkError } = await supabase
             .from('user_property')
@@ -35,13 +41,14 @@ export default function Onboarding() {
                 bedrooms: Number(onboardingFields.bedrooms),
                 property_type: onboardingFields.property_type,
             })
-        console.log(networkError)
         setIsLoading(false)
         if (networkError) {
             setError(networkError.message)
+            return
         }
         router.push('/')
     }
+
     const hasEmptyFieldsCheck = () => {
         setSubAttempt(true)
         if (
@@ -54,6 +61,7 @@ export default function Onboarding() {
         setSubAttempt(false)
         setOnboardingStep(2)
     }
+
     return (
         <div className={styles.signInPage}>
             <div className={styles.onBoardingArea}>
@@ -66,6 +74,8 @@ export default function Onboarding() {
                         Your personal property management hub
                     </p>
                 </div>
+
+                {/* Step 0 — Welcome */}
                 {onBoardingStep === 0 && (
                     <div className={styles.inputFormBox}>
                         <div className={styles.featuresBox}>
@@ -76,11 +86,7 @@ export default function Onboarding() {
                                         key={features.title}
                                         className={styles.featuresArea}
                                     >
-                                        <div
-                                            className={
-                                                styles.featuresIconStyling
-                                            }
-                                        >
+                                        <div className={styles.featuresIconStyling}>
                                             <FeatureIcon
                                                 size={18}
                                                 color="var(--color-accent)"
@@ -99,9 +105,12 @@ export default function Onboarding() {
                             onClick={() => setOnboardingStep(1)}
                         >
                             Get started
+                            <ChevronRight size={16} />
                         </button>
                     </div>
                 )}
+
+                {/* Step 1 — Property details */}
                 {onBoardingStep === 1 && (
                     <div className={styles.inputFormBox}>
                         <div className={styles.signInFieldBox}>
@@ -163,12 +172,11 @@ export default function Onboarding() {
                                         </button>
                                     ))}
                                 </div>
-                                {subAttempt &&
-                                    !onboardingFields.property_type && (
-                                        <p className={styles.onError}>
-                                            Please select a property type
-                                        </p>
-                                    )}
+                                {subAttempt && !onboardingFields.property_type && (
+                                    <p className={styles.onError}>
+                                        Please select a property type
+                                    </p>
+                                )}
                             </div>
                             <div className={styles.fieldStyles}>
                                 <label className={styles.loginLabel}>
@@ -212,10 +220,79 @@ export default function Onboarding() {
                         </div>
                     </div>
                 )}
+
+                {/* Step 2 — Goals */}
                 {onBoardingStep === 2 && (
                     <div className={styles.inputFormBox}>
-                        <h2>Set up complete!</h2>
-                        <p>Summary down below of your property details:</p>
+                        <div className={styles.signInFieldBox}>
+                            <div>
+                                <p className={styles.loginLabel}>
+                                    What are your goals?
+                                </p>
+                                <p className={styles.subTitle}>
+                                    Select all that apply
+                                </p>
+                            </div>
+                            <div className={styles.goalsBox}>
+                                {GOALS.map((goal) => {
+                                    const selected = selectedGoals.includes(
+                                        goal.id
+                                    )
+                                    return (
+                                        <button
+                                            key={goal.id}
+                                            type="button"
+                                            onClick={() => toggleGoal(goal.id)}
+                                            className={`${styles.goalButton} ${selected ? styles.goalButtonActive : ''}`}
+                                        >
+                                            <div className={styles.goalText}>
+                                                <p className={styles.goalLabel}>
+                                                    {goal.label}
+                                                </p>
+                                                <p className={styles.subTitle}>
+                                                    {goal.description}
+                                                </p>
+                                            </div>
+                                            <div
+                                                className={`${styles.goalCheck} ${selected ? styles.goalCheckActive : ''}`}
+                                            >
+                                                {selected && (
+                                                    <Check size={12} color="white" />
+                                                )}
+                                            </div>
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        </div>
+                        <div className={styles.propertyRowButtons}>
+                            <button
+                                className={styles.backButton}
+                                onClick={() => setOnboardingStep(1)}
+                            >
+                                <ChevronLeft size={16} />
+                                Back
+                            </button>
+                            <button
+                                className={styles.signInButton}
+                                onClick={() => setOnboardingStep(3)}
+                            >
+                                {selectedGoals.length === 0
+                                    ? 'Skip'
+                                    : `Continue (${selectedGoals.length})`}
+                                <ChevronRight size={16} />
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {/* Step 3 — Summary */}
+                {onBoardingStep === 3 && (
+                    <div className={styles.inputFormBox}>
+                        <h2>You're all set!</h2>
+                        <p className={styles.subTitle}>
+                            Here's a summary of your property:
+                        </p>
                         <div className={styles.summaryBox}>
                             <div>
                                 <p className={styles.loginLabel}>Address</p>
@@ -236,11 +313,26 @@ export default function Onboarding() {
                                 <p>{onboardingFields.property_type}</p>
                             </div>
                         </div>
+                        {selectedGoals.length > 0 && (
+                            <div className={styles.goalPills}>
+                                {selectedGoals.map((id) => {
+                                    const goal = GOALS.find((g) => g.id === id)
+                                    return (
+                                        <span
+                                            key={id}
+                                            className={styles.goalPill}
+                                        >
+                                            {goal?.label}
+                                        </span>
+                                    )
+                                })}
+                            </div>
+                        )}
                         {error && <p className={styles.onError}>{error}</p>}
-                        <div>
+                        <div className={styles.propertyRowButtons}>
                             <button
                                 className={styles.backButton}
-                                onClick={() => setOnboardingStep(1)}
+                                onClick={() => setOnboardingStep(2)}
                             >
                                 <ChevronLeft size={16} />
                                 Back
@@ -253,7 +345,7 @@ export default function Onboarding() {
                                 {isloading ? (
                                     <span className={styles.loadingSpinAnim} />
                                 ) : (
-                                    'Complete'
+                                    'Go to Dashboard'
                                 )}
                             </button>
                         </div>

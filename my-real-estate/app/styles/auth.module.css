@@ -158,6 +158,10 @@
     box-shadow: 0 4px 12px
         color-mix(in srgb, var(--color-accent) 20%, transparent);
     margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 .signInButton:hover {
     opacity: 0.9;
@@ -284,6 +288,10 @@
 .propertyRowButtons .signInButton {
     flex: 1;
     width: auto;
+    margin-top: 0;
+}
+.propertyRowButtons .backButton {
+    align-self: stretch;
 }
 .backButton {
     display: flex;
@@ -312,4 +320,68 @@
     background: var(--backgroundcolor);
     border: 1px solid var(--color-border);
     border-radius: 10px;
+}
+.goalsBox {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.goalButton {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--backgroundcolor);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    width: 100%;
+}
+.goalButton:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+.goalButtonActive {
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+.goalText {
+    flex: 1;
+}
+.goalLabel {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text);
+    margin-bottom: 2px;
+}
+.goalCheck {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+}
+.goalCheckActive {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+}
+.goalPills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.goalPill {
+    padding: 4px 12px;
+    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+    color: var(--color-accent);
+    border-radius: 1000px;
+    font-size: 0.8rem;
+    font-weight: 500;
 }
