@@ -1,0 +1,81 @@
+.analysisPage {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+.analysisHeader {
+    font-size: 22px;
+    font-weight: 650;
+    margin-bottom: 4px;
+}
+.muted {
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+.onError {
+    color: var(--color-error);
+    font-size: 14px;
+}
+.analysisArea {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 20px;
+}
+.analysisAreaHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+.analysisRow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+.analysisRowLabel {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    margin-bottom: 4px;
+}
+.analysisValue {
+    font-size: 22px;
+    font-weight: 700;
+}
+.pos {
+    color: var(--color-accent);
+}
+.neg {
+    color: var(--color-error);
+}
+.analysisTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.analysisTable th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+    color: var(--color-text-muted);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--color-border);
+}
+.analysisTable td {
+    padding: 12px;
+    border-bottom: 1px solid var(--color-border);
+}
+.analysisTable tbody tr:last-child td {
+    border-bottom: none;
+}
+.analysisSource {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
