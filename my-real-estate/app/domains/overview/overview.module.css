@@ -4,10 +4,18 @@
     gap: 28px;
 }
 .overviewBackground {
-    background: var(--color-card);
+    background: linear-gradient(
+        135deg,
+        var(--color-card) 85%,
+        color-mix(in srgb, var(--color-accent) 8%, var(--color-card))
+    );
     border: 1px solid var(--color-border);
-    border-radius: 10px;
-    padding: 20px;
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color 0.2s;
+}
+.overviewBackground:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 .statsBox {
     display: grid;
@@ -20,23 +28,23 @@
     gap: 12px;
 }
 .navBackground {
-    background: linear-gradient(
-        135deg,
-        var(--color-border) 80%,
-        var(--color-accent-dark)
-    );
+    background: var(--color-card);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     border: 1px solid var(--color-border);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 20px;
     text-decoration: none;
-    color: white;
-    transition: border-color 0.3s;
+    color: var(--color-text);
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 .navBackground:hover {
-    border-color: var(--color-accent);
+    border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+    box-shadow: 0 4px 20px color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+.navText {
+    flex: 1;
 }
 .navIcon {
     display: flex;
@@ -77,7 +85,21 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
+}
+.viewDetails {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: var(--color-accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s;
+}
+.viewDetails:hover {
+    color: var(--color-text-light);
 }
 .propLabel {
     font-size: 0.8rem;
@@ -93,7 +115,7 @@
     font-weight: 600;
 }
 .overviewTitle {
-    font-size: 1.5rem;
+    font-size: 1.8rem;
     font-weight: 700;
     margin-bottom: 4px;
 }
@@ -121,4 +143,20 @@
 }
 .addPropertyButton:hover {
     opacity: 0.9;
+}
+.statValue {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 6px 0 4px;
+}
+.navArrow {
+    color: var(--color-text-muted);
+    transition:
+        transform 0.2s,
+        color 0.2s;
+    flex-shrink: 0;
+}
+.navBackground:hover .navArrow {
+    transform: translateX(4px);
+    color: var(--color-accent);
 }

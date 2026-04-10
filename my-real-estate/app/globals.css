@@ -9,7 +9,22 @@
     --color-accent-dark: #059669;
     --color-text-light: #34d399;
 }
-
+* {
+    transition:
+        background 0.2s,
+        border-color 0.2s;
+}
+[data-theme='light'] {
+    --backgroundcolor: #f9fafb;
+    --color-card: #ffffff;
+    --color-border: #e5e7eb;
+    --color-accent: #10b981;
+    --color-text-muted: #6b7280;
+    --color-text: #111827;
+    --color-error: #ef4444;
+    --color-accent-dark: #059669;
+    --color-text-light: #059669;
+}
 body {
     background: var(--backgroundcolor);
     color: var(--color-text);
