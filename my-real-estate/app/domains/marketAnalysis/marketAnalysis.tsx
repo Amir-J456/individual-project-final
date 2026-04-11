@@ -16,7 +16,6 @@ import {
 } from 'recharts'
 import { PROPTYPE_LABELS } from './marketAnalysis.constants'
 import {
-    MonthlyMarketTrend,
     PropertyTypeInfo,
     TransactionData,
     YearlyMarketTrend,
@@ -37,10 +36,12 @@ function PlainTick({
             <text
                 x={0}
                 y={0}
-                dy={16}
-                textAnchor="middle"
+                dy={8}
+                dx={-8}
+                textAnchor="end"
                 fill="var(--color-text-muted)"
                 fontSize={11}
+                transform="rotate(-45)"
             >
                 {String(payload?.value ?? '')}
             </text>
@@ -48,12 +49,13 @@ function PlainTick({
     )
 }
 
+const fmtPrice = (v: number) =>
+    v >= 1_000_000
+        ? `£${(v / 1_000_000).toFixed(1)}m`
+        : `£${(v / 1000).toFixed(0)}k`
+
 export default function MarketAnalysisInsights() {
     const [postcode, setPostcode] = useState('')
-    const [chartView, setChartView] = useState<'months' | 'years'>('months')
-    const [monthlyMarketTrends, setMonthlyMarketTrends] = useState<
-        MonthlyMarketTrend[]
-    >([])
     const [yearlyMarketTrends, setYearlyMarketTrends] = useState<
         YearlyMarketTrend[]
     >([])
@@ -125,22 +127,6 @@ export default function MarketAnalysisInsights() {
             )
         )
 
-        const MO = [
-            'Jan',
-            'Feb',
-            'Mar',
-            'Apr',
-            'May',
-            'Jun',
-            'Jul',
-            'Aug',
-            'Sep',
-            'Oct',
-            'Nov',
-            'Dec',
-        ]
-
-        // Extract a plain string from an RDF value or string
         const extractDate = (raw: unknown): string => {
             if (typeof raw === 'string') return raw
             if (raw && typeof raw === 'object' && '_value' in raw)
@@ -148,7 +134,6 @@ export default function MarketAnalysisInsights() {
             return ''
         }
 
-        // Normalise any date string to "YYYY-MM" using regex first, Date fallback
         const toYYYYMM = (dateStr: string): string => {
             const iso = dateStr.match(/^(\d{4})-(\d{2})/)
             if (iso) return `${iso[1]}-${iso[2]}`
@@ -161,15 +146,6 @@ export default function MarketAnalysisInsights() {
             return ''
         }
 
-        // "2024-03" → "Mar 2024" using static array — no Date objects, no locale issues
-        const fmtMonth = (yyyymm: string) => {
-            const [y, m] = yyyymm.split('-')
-            const idx = parseInt(m, 10) - 1
-            if (!y || idx < 0 || idx > 11) return yyyymm
-            return `${MO[idx]} ${y}`
-        }
-
-        const monthMap: Record<string, { total: number; count: number }> = {}
         const yearMap: Record<string, { total: number; count: number }> = {}
 
         transactionData.forEach((t) => {
@@ -178,35 +154,11 @@ export default function MarketAnalysisInsights() {
             const yyyymm = toYYYYMM(dateStr)
             if (!yyyymm) return
             const year = yyyymm.slice(0, 4)
-            if (!monthMap[yyyymm]) monthMap[yyyymm] = { total: 0, count: 0 }
-            monthMap[yyyymm].total += t.pricePaid
-            monthMap[yyyymm].count += 1
             if (!yearMap[year]) yearMap[year] = { total: 0, count: 0 }
             yearMap[year].total += t.pricePaid
             yearMap[year].count += 1
         })
 
-        // month view — 12 months up to and including the most recent transaction
-        const sortedMonths = Object.keys(monthMap).sort()
-        const latestMonth = sortedMonths[sortedMonths.length - 1] // e.g. "2021-09"
-        const [latestY, latestM] = latestMonth.split('-').map(Number)
-        const recentMonths = new Set(
-            sortedMonths.filter((m) => {
-                const [y, mo] = m.split('-').map(Number)
-                const diffMonths = (latestY - y) * 12 + (latestM - mo)
-                return diffMonths >= 0 && diffMonths < 12
-            })
-        )
-
-        const monthlyData = Object.entries(monthMap)
-            .filter(([m]) => recentMonths.has(m))
-            .sort(([a], [b]) => a.localeCompare(b))
-            .map(([m, { total, count }]) => ({
-                month: fmtMonth(m),
-                averagePrice: Math.round(total / count),
-                volume: count,
-            }))
-        setMonthlyMarketTrends(monthlyData)
         setYearlyMarketTrends(
             Object.entries(yearMap)
                 .sort(([a], [b]) => a.localeCompare(b))
@@ -315,57 +267,33 @@ export default function MarketAnalysisInsights() {
                             </div>
                         </div>
                     </div>
-                    {(monthlyMarketTrends.length > 0 ||
-                        yearlyMarketTrends.length > 0) && (
+                    {yearlyMarketTrends.length > 0 && (
                         <div className={styles.analysisArea}>
                             <div className={styles.analysisAreaHeader}>
                                 <TrendingUp
                                     size={18}
                                     color="var(--color-accent)"
                                 />
-                                <span>Price Trends</span>
-                                <div className={styles.chartTabs}>
-                                    <button
-                                        className={`${styles.chartTab} ${chartView === 'months' ? styles.chartTabActive : ''}`}
-                                        onClick={() => setChartView('months')}
-                                    >
-                                        Monthly
-                                    </button>
-                                    <button
-                                        className={`${styles.chartTab} ${chartView === 'years' ? styles.chartTabActive : ''}`}
-                                        onClick={() => setChartView('years')}
-                                    >
-                                        Yearly
-                                    </button>
-                                </div>
+                                <span>Price Trends (Yearly)</span>
                             </div>
-                            <ResponsiveContainer width="100%" height={200}>
+                            <ResponsiveContainer width="100%" height={230}>
                                 <LineChart
-                                    data={
-                                        (chartView === 'months'
-                                            ? monthlyMarketTrends
-                                            : yearlyMarketTrends) as object[]
-                                    }
+                                    data={yearlyMarketTrends as object[]}
+                                    margin={{ bottom: 30 }}
                                 >
                                     <CartesianGrid
                                         strokeDasharray="3 3"
                                         stroke="var(--color-border)"
                                     />
                                     <XAxis
-                                        dataKey={
-                                            chartView === 'months'
-                                                ? 'month'
-                                                : 'year'
-                                        }
-                                        interval="preserveStartEnd"
+                                        dataKey="year"
+                                        interval={0}
                                         type="category"
                                         scale="band"
                                         tick={<PlainTick />}
                                     />
                                     <YAxis
-                                        tickFormatter={(v) =>
-                                            `£${(v / 1000).toFixed(0)}k`
-                                        }
+                                        tickFormatter={fmtPrice}
                                         tick={{ fontSize: 11 }}
                                     />
                                     <Tooltip
@@ -424,9 +352,7 @@ export default function MarketAnalysisInsights() {
                                         tick={{ fontSize: 11 }}
                                     />
                                     <YAxis
-                                        tickFormatter={(v) =>
-                                            `£${(v / 1000).toFixed(0)}k`
-                                        }
+                                        tickFormatter={fmtPrice}
                                         tick={{ fontSize: 11 }}
                                     />
                                     <Tooltip
@@ -478,11 +404,14 @@ export default function MarketAnalysisInsights() {
                                     {recentSales.map((sale, i) => (
                                         <tr key={i}>
                                             <td>
-                                                {PROPTYPE_LABELS[
-                                                    sale.propertyType?.prefLabel
-                                                ] ??
-                                                    sale.propertyType
-                                                        ?.prefLabel}
+                                                {sale.propertyType?.prefLabel
+                                                    ? (PROPTYPE_LABELS[
+                                                          sale.propertyType
+                                                              .prefLabel
+                                                      ] ??
+                                                      sale.propertyType
+                                                          .prefLabel)
+                                                    : '—'}
                                             </td>
                                             <td className={styles.pos}>
                                                 £

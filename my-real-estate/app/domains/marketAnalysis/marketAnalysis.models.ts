@@ -1,7 +1,7 @@
 export interface TransactionData {
     pricePaid: number
     transactionDate: string
-    propertyType: { prefLabel: string }
+    propertyType?: { prefLabel: string }
 }
 
 export interface PropertyTypeInfo {
