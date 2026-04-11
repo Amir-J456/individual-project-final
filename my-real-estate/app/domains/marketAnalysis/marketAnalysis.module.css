@@ -48,9 +48,23 @@
 .analysisAreaHeader {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-weight: 500;
+    gap: 12px;
     margin-bottom: 20px;
+}
+.analysisAreaHeader svg {
+    flex-shrink: 0;
+}
+.analysisAreaHeaderText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.analysisAreaHeaderText span {
+    font-weight: 500;
+    font-size: 15px;
+}
+.analysisAreaHeaderText .muted {
+    font-size: 13px;
 }
 .analysisRow {
     display: grid;

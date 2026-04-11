@@ -118,7 +118,6 @@ export function Condition() {
                 </div>
             </div>
 
-            {/* Overview stats — always visible */}
             {currentStep === null && (
                 <>
                     <div className={styles.scoreOverview}>
@@ -173,7 +172,6 @@ export function Condition() {
                 </>
             )}
 
-            {/* Story flow — one question at a time */}
             {currentItem && currentStep !== null && (
                 <div className={styles.storyCard}>
                     <div className={styles.progressRow}>
@@ -224,7 +222,6 @@ export function Condition() {
                 </div>
             )}
 
-            {/* Results screen */}
             {currentStep === ASSESSMENT_ITEMS.length && (
                 <div className={styles.resultsSection}>
                     <div className={styles.scoreOverview}>

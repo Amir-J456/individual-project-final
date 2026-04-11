@@ -21,6 +21,12 @@ const normaliseItem = (item: any) => ({
     propertyType: item.propertyType
         ? { prefLabel: String(rdfVal(item.propertyType.prefLabel) ?? '') }
         : undefined,
+    address: item.propertyAddress
+        ? {
+              paon: String(rdfVal(item.propertyAddress.paon) ?? ''),
+              street: String(rdfVal(item.propertyAddress.street) ?? ''),
+          }
+        : undefined,
 })
 
 export async function GET(req: Request) {

@@ -21,6 +21,7 @@ export function Overview() {
     const [firstName, setFirstName] = useState('')
     const [docCount, setDocCount] = useState<number>(0)
     const [conditionScore, setConditionScore] = useState<number | null>(null)
+    const [isLoading, setIsLoading] = useState(true)
 
     useEffect(() => {
         const getPropertyData = async () => {
@@ -55,6 +56,7 @@ export function Overview() {
                 if (answered > 0)
                     setConditionScore(Math.round((yes / 12) * 10 * 10) / 10)
             }
+            setIsLoading(false)
         }
         getPropertyData()
     }, [])
@@ -70,7 +72,20 @@ export function Overview() {
                 </p>
             </div>
 
-            {propertyFields ? (
+            {isLoading ? (
+                <div className={styles.skeleton}>
+                    <div className={styles.skeletonRow}>
+                        <div className={`${styles.skeletonLine} ${styles.skeletonIcon}`} />
+                        <div className={`${styles.skeletonLine} ${styles.skeletonShort}`} />
+                    </div>
+                    <div className={`${styles.skeletonLine} ${styles.skeletonMed}`} />
+                    <div className={`${styles.skeletonLine} ${styles.skeletonXshort}`} style={{ marginTop: 6 }} />
+                    <div className={styles.skeletonPropRow}>
+                        <div className={`${styles.skeletonLine} ${styles.skeletonXshort}`} />
+                        <div className={`${styles.skeletonLine} ${styles.skeletonXshort}`} />
+                    </div>
+                </div>
+            ) : propertyFields ? (
                 <div className={styles.overviewBackground}>
                     <div className={styles.overviewRows}>
                         <Home size={18} color="var(--color-accent)" />

@@ -75,7 +75,6 @@ export default function Onboarding() {
                     </p>
                 </div>
 
-                {/* Step 0 — Welcome */}
                 {onBoardingStep === 0 && (
                     <div className={styles.inputFormBox}>
                         <div className={styles.featuresBox}>
@@ -110,7 +109,6 @@ export default function Onboarding() {
                     </div>
                 )}
 
-                {/* Step 1 — Property details */}
                 {onBoardingStep === 1 && (
                     <div className={styles.inputFormBox}>
                         <div className={styles.signInFieldBox}>
@@ -221,7 +219,6 @@ export default function Onboarding() {
                     </div>
                 )}
 
-                {/* Step 2 — Goals */}
                 {onBoardingStep === 2 && (
                     <div className={styles.inputFormBox}>
                         <div className={styles.signInFieldBox}>
@@ -286,7 +283,6 @@ export default function Onboarding() {
                     </div>
                 )}
 
-                {/* Step 3 — Summary */}
                 {onBoardingStep === 3 && (
                     <div className={styles.inputFormBox}>
                         <h2>You're all set!</h2>

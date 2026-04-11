@@ -154,6 +154,48 @@
 .addPropertyButton:hover {
     opacity: 0.9;
 }
+@keyframes shimmer {
+    0%   { background-position: -600px 0; }
+    100% { background-position:  600px 0; }
+}
+.skeleton {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.skeletonRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2px;
+}
+.skeletonPropRow {
+    display: flex;
+    gap: 20px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+}
+.skeletonLine {
+    height: 14px;
+    border-radius: 6px;
+    background: linear-gradient(
+        90deg,
+        var(--color-border) 25%,
+        color-mix(in srgb, var(--color-border) 40%, var(--color-card)) 50%,
+        var(--color-border) 75%
+    );
+    background-size: 600px 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+.skeletonIcon   { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; }
+.skeletonShort  { width: 120px; }
+.skeletonMed    { width: 220px; }
+.skeletonXshort { width: 80px; }
 .statValue {
     font-size: 1.5rem;
     font-weight: 700;

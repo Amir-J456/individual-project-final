@@ -66,6 +66,7 @@ export default function MarketAnalysisInsights() {
     const [totalTransactions, setTotalTransactions] = useState(0)
     const [areaAvgPrice, setAreaAvgPrice] = useState(0)
     const [marketTrend, setMarketTrend] = useState(0)
+    const [priceRange, setPriceRange] = useState({ min: 0, max: 0 })
 
     const fetchMarketInsights = async () => {
         setIsLoading(true)
@@ -121,6 +122,8 @@ export default function MarketAnalysisInsights() {
                     transactionPrices.length
             )
         )
+        const sorted = [...transactionPrices].sort((a, b) => a - b)
+        setPriceRange({ min: sorted[0], max: sorted[sorted.length - 1] })
         setMarketTrend(
             getMarketTrend(
                 marketRespJson?.data?.hpIndex?.result?.primaryTopic ?? {}
@@ -226,8 +229,11 @@ export default function MarketAnalysisInsights() {
                 <>
                     <div className={styles.analysisArea}>
                         <div className={styles.analysisAreaHeader}>
-                            <MapPin size={18} color="var(--color-accent)" />
-                            <span>{postcode} Area Insights</span>
+                            <MapPin size={24} color="var(--color-accent)" />
+                            <div className={styles.analysisAreaHeaderText}>
+                                <span>Area Insights</span>
+                                <p className={styles.muted}>{postcode}</p>
+                            </div>
                         </div>
                         <div className={styles.analysisRow}>
                             <div>
@@ -259,10 +265,12 @@ export default function MarketAnalysisInsights() {
                             </div>
                             <div>
                                 <p className={styles.analysisRowLabel}>
-                                    Property Types
+                                    Price Range
                                 </p>
                                 <p className={styles.analysisValue}>
-                                    {propTypeInfo.length}
+                                    {priceRange.min > 0
+                                        ? `${fmtPrice(priceRange.min)} – ${fmtPrice(priceRange.max)}`
+                                        : '—'}
                                 </p>
                             </div>
                         </div>
@@ -271,10 +279,13 @@ export default function MarketAnalysisInsights() {
                         <div className={styles.analysisArea}>
                             <div className={styles.analysisAreaHeader}>
                                 <TrendingUp
-                                    size={18}
+                                    size={24}
                                     color="var(--color-accent)"
                                 />
-                                <span>Price Trends (Yearly)</span>
+                                <div className={styles.analysisAreaHeaderText}>
+                                    <span>Price Trends (Yearly)</span>
+                                    <p className={styles.muted}>Average sale price per year for properties in your postcode area</p>
+                                </div>
                             </div>
                             <ResponsiveContainer width="100%" height={230}>
                                 <LineChart
@@ -336,10 +347,13 @@ export default function MarketAnalysisInsights() {
                         <div className={styles.analysisArea}>
                             <div className={styles.analysisAreaHeader}>
                                 <BarChart3
-                                    size={18}
+                                    size={24}
                                     color="var(--color-accent)"
                                 />
-                                <span>Average Prices by Property Type</span>
+                                <div className={styles.analysisAreaHeaderText}>
+                                    <span>Average Prices by Property Type</span>
+                                    <p className={styles.muted}>How prices compare across flats, terraced, semi-detached and detached homes in this area</p>
+                                </div>
                             </div>
                             <ResponsiveContainer width="100%" height={280}>
                                 <BarChart data={propTypeInfo}>
@@ -389,12 +403,16 @@ export default function MarketAnalysisInsights() {
                     {recentSales.length > 0 && (
                         <div className={styles.analysisArea}>
                             <div className={styles.analysisAreaHeader}>
-                                <Home size={18} color="var(--color-accent)" />
-                                <span>Recent sales in your area</span>
+                                <Home size={24} color="var(--color-accent)" />
+                                <div className={styles.analysisAreaHeaderText}>
+                                    <span>Recent sales in your area</span>
+                                    <p className={styles.muted}>The 5 most recent property transactions recorded by HM Land Registry near you</p>
+                                </div>
                             </div>
                             <table className={styles.analysisTable}>
                                 <thead>
                                     <tr>
+                                        <th>Address</th>
                                         <th>Type</th>
                                         <th>Sale Price</th>
                                         <th>Date</th>
@@ -403,6 +421,11 @@ export default function MarketAnalysisInsights() {
                                 <tbody>
                                     {recentSales.map((sale, i) => (
                                         <tr key={i}>
+                                            <td>
+                                                {sale.address
+                                                    ? `${sale.address.paon} ${sale.address.street}`
+                                                    : '—'}
+                                            </td>
                                             <td>
                                                 {sale.propertyType?.prefLabel
                                                     ? (PROPTYPE_LABELS[
