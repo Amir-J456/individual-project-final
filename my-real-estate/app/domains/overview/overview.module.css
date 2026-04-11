@@ -46,22 +46,30 @@
     padding: 20px;
     text-decoration: none;
     color: var(--color-text);
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
 }
 .navBackground:hover {
     border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
-    box-shadow: 0 4px 20px color-mix(in srgb, var(--color-accent) 15%, transparent);
+    box-shadow: 0 4px 20px
+        color-mix(in srgb, var(--color-accent) 15%, transparent);
 }
 .navText {
     flex: 1;
 }
 .navIcon {
     display: flex;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-accent-dark)
+    );
     border-radius: 8px;
     padding: 10px;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent) 30%, transparent);
+    box-shadow: 0 4px 12px
+        color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 .emptyBox {
     background: var(--color-card);
@@ -138,7 +146,11 @@
     display: inline-flex;
     align-items: center;
     padding: 12px 30px;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-accent-dark)
+    );
     color: white;
     border-radius: 1000px;
     border: none;
@@ -148,15 +160,20 @@
     margin-top: 4px;
     gap: 8px;
     text-decoration: none;
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--color-accent) 30%, transparent);
+    box-shadow: 0 4px 16px
+        color-mix(in srgb, var(--color-accent) 30%, transparent);
     transition: opacity 0.2s;
 }
 .addPropertyButton:hover {
     opacity: 0.9;
 }
 @keyframes shimmer {
-    0%   { background-position: -600px 0; }
-    100% { background-position:  600px 0; }
+    0% {
+        background-position: -600px 0;
+    }
+    100% {
+        background-position: 600px 0;
+    }
 }
 .skeleton {
     background: var(--color-card);
@@ -180,7 +197,7 @@
     padding-top: 14px;
     border-top: 1px solid var(--color-border);
 }
-.skeletonLine {
+.skeletonBar {
     height: 14px;
     border-radius: 6px;
     background: linear-gradient(
@@ -192,10 +209,21 @@
     background-size: 600px 100%;
     animation: shimmer 1.4s ease-in-out infinite;
 }
-.skeletonIcon   { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; }
-.skeletonShort  { width: 120px; }
-.skeletonMed    { width: 220px; }
-.skeletonXshort { width: 80px; }
+.skeletonIcon {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+.skeletonShort {
+    width: 120px;
+}
+.skeletonMed {
+    width: 220px;
+}
+.skeletonXs {
+    width: 80px;
+}
 .statValue {
     font-size: 1.5rem;
     font-weight: 700;

@@ -1,7 +1,6 @@
 import { Calculator, ClipboardList, FolderOpen, TrendingUp } from 'lucide-react'
 import { NavActions } from './overview.models'
 
-
 export const actions: NavActions[] = [
     {
         title: 'Valuation',

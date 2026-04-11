@@ -1,11 +1,6 @@
 'use client'
 import { supabase } from '@/app/lib/supabase'
-import {
-    ArrowRight,
-    CirclePlus,
-    Home,
-    TrendingUp,
-} from 'lucide-react'
+import { ArrowRight, CirclePlus, Home, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { actions } from './overview.constants'
@@ -21,6 +16,7 @@ export function Overview() {
     const [firstName, setFirstName] = useState('')
     const [docCount, setDocCount] = useState<number>(0)
     const [conditionScore, setConditionScore] = useState<number | null>(null)
+    const [estimatedValue, setEstimatedValue] = useState<number | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
     useEffect(() => {
@@ -49,12 +45,53 @@ export function Overview() {
                 ])
             if (propertyInfo) setPropertyFields(propertyInfo)
             setDocCount(count ?? 0)
+            let condAdj = 0
             if (valuation?.ratings?.assessmentResp) {
-                const resp = valuation.ratings.assessmentResp as Record<string, string>
-                const yes = Object.values(resp).filter((v) => v === 'yes').length
+                const resp = valuation.ratings.assessmentResp as Record<
+                    string,
+                    string
+                >
+                const yes = Object.values(resp).filter(
+                    (v) => v === 'yes'
+                ).length
                 const answered = Object.values(resp).filter(Boolean).length
-                if (answered > 0)
+                if (answered > 0) {
                     setConditionScore(Math.round((yes / 12) * 10 * 10) / 10)
+                    condAdj = valuation.ratings.adjustmentPercent ?? 0
+                }
+            }
+            if (propertyInfo?.postcode) {
+                const res = await fetch(
+                    `/api/valuation?postcode=${encodeURIComponent(propertyInfo.postcode)}`
+                )
+                const json = await res.json()
+                const transactions: {
+                    pricePaid: number
+                    transactionDate: string
+                }[] = json?.data ?? []
+                const yearMap: Record<
+                    string,
+                    { total: number; count: number }
+                > = {}
+                transactions.forEach((t) => {
+                    const d = new Date(t.transactionDate)
+                    const year = isNaN(d.getTime())
+                        ? ''
+                        : String(d.getFullYear())
+                    if (!year || !t.pricePaid) return
+                    if (!yearMap[year]) yearMap[year] = { total: 0, count: 0 }
+                    yearMap[year].total += t.pricePaid
+                    yearMap[year].count += 1
+                })
+                const latest = Object.entries(yearMap)
+                    .sort(([a], [b]) => a.localeCompare(b))
+                    .at(-1)
+                if (latest)
+                    setEstimatedValue(
+                        Math.round(
+                            (latest[1].total / latest[1].count) * (1 + condAdj)
+                        )
+                    )
             }
             setIsLoading(false)
         }
@@ -75,14 +112,26 @@ export function Overview() {
             {isLoading ? (
                 <div className={styles.skeleton}>
                     <div className={styles.skeletonRow}>
-                        <div className={`${styles.skeletonLine} ${styles.skeletonIcon}`} />
-                        <div className={`${styles.skeletonLine} ${styles.skeletonShort}`} />
+                        <div
+                            className={`${styles.skeletonBar} ${styles.skeletonIcon}`}
+                        />
+                        <div
+                            className={`${styles.skeletonBar} ${styles.skeletonShort}`}
+                        />
                     </div>
-                    <div className={`${styles.skeletonLine} ${styles.skeletonMed}`} />
-                    <div className={`${styles.skeletonLine} ${styles.skeletonXshort}`} style={{ marginTop: 6 }} />
+                    <div
+                        className={`${styles.skeletonBar} ${styles.skeletonMed}`}
+                    />
+                    <div
+                        className={`${styles.skeletonBar} ${styles.skeletonXs}`}
+                    />
                     <div className={styles.skeletonPropRow}>
-                        <div className={`${styles.skeletonLine} ${styles.skeletonXshort}`} />
-                        <div className={`${styles.skeletonLine} ${styles.skeletonXshort}`} />
+                        <div
+                            className={`${styles.skeletonBar} ${styles.skeletonXs}`}
+                        />
+                        <div
+                            className={`${styles.skeletonBar} ${styles.skeletonXs}`}
+                        />
                     </div>
                 </div>
             ) : propertyFields ? (
@@ -130,9 +179,16 @@ export function Overview() {
             )}
 
             <div className={styles.statsBox}>
-                <Link href="/valuation" className={`${styles.overviewBackground} ${styles.overviewBackgroundLink}`}>
+                <Link
+                    href="/valuation"
+                    className={`${styles.overviewBackground} ${styles.overviewBackgroundLink}`}
+                >
                     <p className={styles.muted}>Estimated Value</p>
-                    <p className={styles.statValue}>See Valuation</p>
+                    <p className={styles.statValue}>
+                        {estimatedValue !== null
+                            ? `£${estimatedValue.toLocaleString()}`
+                            : '—'}
+                    </p>
                     <p className={`${styles.analyticsBoard} ${styles.muted}`}>
                         <ArrowRight size={12} />
                         View breakdown
@@ -142,7 +198,9 @@ export function Overview() {
                     <p className={styles.muted}>Documents</p>
                     <p className={styles.statValue}>{docCount}</p>
                     <p className={`${styles.analyticsBoard} ${styles.muted}`}>
-                        {docCount === 0 ? 'None uploaded' : `${docCount} stored`}
+                        {docCount === 0
+                            ? 'None uploaded'
+                            : `${docCount} stored`}
                     </p>
                 </div>
                 <div className={styles.overviewBackground}>
@@ -150,15 +208,22 @@ export function Overview() {
                     <p className={styles.statValue}>
                         {conditionScore !== null ? `${conditionScore}/10` : '—'}
                     </p>
-                    <p className={`${styles.analyticsBoard} ${conditionScore !== null ? styles.trendUpStyle : styles.muted}`}>
+                    <p
+                        className={`${styles.analyticsBoard} ${conditionScore !== null ? styles.trendUpStyle : styles.muted}`}
+                    >
                         {conditionScore !== null ? (
-                            <><TrendingUp size={12} /> Assessed</>
+                            <>
+                                <TrendingUp size={12} /> Assessed
+                            </>
                         ) : (
                             'Not assessed'
                         )}
                     </p>
                 </div>
-                <Link href="/market" className={`${styles.overviewBackground} ${styles.overviewBackgroundLink}`}>
+                <Link
+                    href="/market"
+                    className={`${styles.overviewBackground} ${styles.overviewBackgroundLink}`}
+                >
                     <p className={styles.muted}>Market Analysis</p>
                     <p className={styles.statValue}>View</p>
                     <p className={`${styles.analyticsBoard} ${styles.muted}`}>
@@ -180,10 +245,7 @@ export function Overview() {
                                 className={styles.navBackground}
                             >
                                 <div className={styles.navIcon}>
-                                    <ActionIcon
-                                        size={20}
-                                        color="white"
-                                    />
+                                    <ActionIcon size={20} color="white" />
                                 </div>
                                 <div className={styles.navText}>
                                     <p>{action.title}</p>
