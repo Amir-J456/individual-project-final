@@ -17,7 +17,9 @@ export function Valuation() {
     const [baseYear, setBaseYear] = useState('')
 
     const handleRefresh = async () => {
-        const { data: { user } } = await supabase.auth.getUser()
+        const {
+            data: { user },
+        } = await supabase.auth.getUser()
         if (!user) return
         const { data: propertyInfo } = await supabase
             .from('user_property')
@@ -26,7 +28,10 @@ export function Valuation() {
             .maybeSingle()
         if (propertyInfo?.postcode) {
             const district = propertyInfo.postcode.split(' ')[0]
-            await supabase.from('property_market_info').delete().eq('postcode', district)
+            await supabase
+                .from('property_market_info')
+                .delete()
+                .eq('postcode', district)
         }
         setPropertyBreakdown(null)
         setError('')
@@ -64,8 +69,13 @@ export function Valuation() {
 
         const conditionAdj = valData?.ratings?.adjustmentPercent ?? 0
 
-        const json = await (await fetch(`/api/valuation?postcode=${encodeURIComponent(propertyInfo.postcode)}`)).json()
-        const transactions: { pricePaid: number; transactionDate: string }[] = json?.data ?? []
+        const json = await (
+            await fetch(
+                `/api/valuation?postcode=${encodeURIComponent(propertyInfo.postcode)}`
+            )
+        ).json()
+        const transactions: { pricePaid: number; transactionDate: string }[] =
+            json?.data ?? []
 
         if (transactions.length === 0) {
             setIsLoading(false)
@@ -82,7 +92,9 @@ export function Valuation() {
             yearMap[year].count += 1
         })
 
-        const latestEntry = Object.entries(yearMap).sort(([a], [b]) => a.localeCompare(b)).at(-1)
+        const latestEntry = Object.entries(yearMap)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .at(-1)
         if (!latestEntry) {
             setIsLoading(false)
             return
@@ -123,7 +135,11 @@ export function Valuation() {
             </div>
 
             <div className={styles.valDisclaimer}>
-                <AlertCircle size={18} color="var(--color-accent)" style={{ flexShrink: 0 }} />
+                <AlertCircle
+                    size={18}
+                    color="var(--color-accent)"
+                    style={{ flexShrink: 0 }}
+                />
                 <p>
                     This valuation is for informational purposes only based on
                     HM Land Registry data and does not constitute a
@@ -184,8 +200,7 @@ export function Valuation() {
                     <div className={styles.estimatedValueCard}>
                         <p className={styles.muted}>Estimated Market Value</p>
                         <h2 className={styles.estimatedValue}>
-                            £
-                            {propertyBreakdown.estimatedValue.toLocaleString()}
+                            £{propertyBreakdown.estimatedValue.toLocaleString()}
                         </h2>
                         <p className={styles.estimatedSubtext}>
                             Based on HM Land Registry data
@@ -204,33 +219,42 @@ export function Valuation() {
                                 £{propertyBreakdown.basePrice.toLocaleString()}
                             </span>
                         </div>
-                        <div className={styles.breakdownRow}>
-                            <span className={styles.muted}>
-                                Market Trend (
-                                {propertyBreakdown.marketTrendPercentage >= 0
-                                    ? '+'
-                                    : ''}
-                                {(propertyBreakdown.marketTrendPercentage * 100).toFixed(2)}%)
-                            </span>
-                            <span
-                                className={
-                                    propertyBreakdown.marketTrendPercentage >= 0
-                                        ? styles.pos
-                                        : styles.neg
-                                }
-                            >
-                                {propertyBreakdown.marketTrendPercentage >= 0
-                                    ? '+'
-                                    : '-'}
-                                £
-                                {Math.round(
-                                    Math.abs(
-                                        propertyBreakdown.basePrice *
-                                            propertyBreakdown.marketTrendPercentage
-                                    )
-                                ).toLocaleString()}
-                            </span>
-                        </div>
+                        {propertyBreakdown.marketTrendPercentage !== 0 && (
+                            <div className={styles.breakdownRow}>
+                                <span className={styles.muted}>
+                                    Market Trend (
+                                    {propertyBreakdown.marketTrendPercentage >=
+                                    0
+                                        ? '+'
+                                        : ''}
+                                    {(
+                                        propertyBreakdown.marketTrendPercentage *
+                                        100
+                                    ).toFixed(2)}
+                                    %)
+                                </span>
+                                <span
+                                    className={
+                                        propertyBreakdown.marketTrendPercentage >=
+                                        0
+                                            ? styles.pos
+                                            : styles.neg
+                                    }
+                                >
+                                    {propertyBreakdown.marketTrendPercentage >=
+                                    0
+                                        ? '+'
+                                        : '-'}
+                                    £
+                                    {Math.round(
+                                        Math.abs(
+                                            propertyBreakdown.basePrice *
+                                                propertyBreakdown.marketTrendPercentage
+                                        )
+                                    ).toLocaleString()}
+                                </span>
+                            </div>
+                        )}
                         <div className={styles.breakdownRow}>
                             <span className={styles.muted}>
                                 Condition Adjustment (

@@ -32,7 +32,11 @@
     color: var(--color-text-muted);
 }
 .card {
-    background: linear-gradient(135deg, var(--color-card) 85%, color-mix(in srgb, var(--color-accent) 6%, var(--color-card)));
+    background: linear-gradient(
+        135deg,
+        var(--color-card) 85%,
+        color-mix(in srgb, var(--color-accent) 6%, var(--color-card))
+    );
     border: 1px solid var(--color-border);
     border-radius: 12px;
     padding: 24px;

@@ -22,33 +22,6 @@ import {
 } from './marketAnalysis.models'
 import styles from './marketAnalysis.module.css'
 
-function PlainTick({
-    x,
-    y,
-    payload,
-}: {
-    x?: number
-    y?: number
-    payload?: { value: unknown }
-}) {
-    return (
-        <g transform={`translate(${x},${y})`}>
-            <text
-                x={0}
-                y={0}
-                dy={8}
-                dx={-8}
-                textAnchor="end"
-                fill="var(--color-text-muted)"
-                fontSize={11}
-                transform="rotate(-45)"
-            >
-                {String(payload?.value ?? '')}
-            </text>
-        </g>
-    )
-}
-
 const fmtPrice = (v: number) =>
     v >= 1_000_000
         ? `£${(v / 1_000_000).toFixed(1)}m`
@@ -67,6 +40,7 @@ export default function MarketAnalysisInsights() {
     const [areaAvgPrice, setAreaAvgPrice] = useState(0)
     const [marketTrend, setMarketTrend] = useState(0)
     const [priceRange, setPriceRange] = useState({ min: 0, max: 0 })
+    const [latestDataYear, setLatestDataYear] = useState('')
 
     const fetchMarketInsights = async () => {
         setIsLoading(true)
@@ -92,8 +66,12 @@ export default function MarketAnalysisInsights() {
         setPostcode(propertyInfo.postcode)
 
         const [valResp, marketResp] = await Promise.all([
-            fetch(`/api/valuation?postcode=${encodeURIComponent(propertyInfo.postcode)}`),
-            fetch(`/api/market?postcode=${encodeURIComponent(propertyInfo.postcode)}`),
+            fetch(
+                `/api/valuation?postcode=${encodeURIComponent(propertyInfo.postcode)}`
+            ),
+            fetch(
+                `/api/market?postcode=${encodeURIComponent(propertyInfo.postcode)}`
+            ),
         ])
         const valRespJson = await valResp.json()
         const marketRespJson = await marketResp.json()
@@ -107,56 +85,36 @@ export default function MarketAnalysisInsights() {
         setTotalTransactions(transactionData.length)
         setRecentSales(transactionData.slice(0, 5))
 
-        const transactionPrices = transactionData.map((t) => t.pricePaid).filter(Boolean)
+        const transactionPrices = transactionData
+            .map((t) => t.pricePaid)
+            .filter(Boolean)
         const sorted = [...transactionPrices].sort((a, b) => a - b)
         setPriceRange({ min: sorted[0], max: sorted[sorted.length - 1] })
 
-        const avgByYear: Record<string, number[]> = {}
+        setMarketTrend(
+            getMarketTrend(
+                marketRespJson?.data?.hpIndex?.result?.primaryTopic ?? {}
+            )
+        )
+
+        const yearMap: Record<string, { total: number; count: number }> = {}
         transactionData.forEach((t) => {
             const d = new Date(t.transactionDate)
             const year = isNaN(d.getTime()) ? '' : String(d.getFullYear())
-            if (year && t.pricePaid) {
-                if (!avgByYear[year]) avgByYear[year] = []
-                avgByYear[year].push(t.pricePaid)
-            }
-        })
-        const latestYear = Object.keys(avgByYear).sort().at(-1)
-        const latestPrices = latestYear ? avgByYear[latestYear] : transactionPrices
-        setAreaAvgPrice(Math.round(latestPrices.reduce((a, b) => a + b, 0) / latestPrices.length))
-        setMarketTrend(getMarketTrend(marketRespJson?.data?.hpIndex?.result?.primaryTopic ?? {}))
-
-        const extractDate = (raw: unknown): string => {
-            if (typeof raw === 'string') return raw
-            if (raw && typeof raw === 'object' && '_value' in raw)
-                return String((raw as Record<string, unknown>)._value)
-            return ''
-        }
-
-        const toYYYYMM = (dateStr: string): string => {
-            const iso = dateStr.match(/^(\d{4})-(\d{2})/)
-            if (iso) return `${iso[1]}-${iso[2]}`
-            const d = new Date(dateStr)
-            if (!isNaN(d.getTime())) {
-                const y = d.getFullYear()
-                const m = String(d.getMonth() + 1).padStart(2, '0')
-                return `${y}-${m}`
-            }
-            return ''
-        }
-
-        const yearMap: Record<string, { total: number; count: number }> = {}
-
-        transactionData.forEach((t) => {
-            const dateStr = extractDate(t.transactionDate)
-            if (!dateStr || !t.pricePaid) return
-            const yyyymm = toYYYYMM(dateStr)
-            if (!yyyymm) return
-            const year = yyyymm.slice(0, 4)
+            if (!year || !t.pricePaid) return
             if (!yearMap[year]) yearMap[year] = { total: 0, count: 0 }
             yearMap[year].total += t.pricePaid
             yearMap[year].count += 1
         })
 
+        const latestYear = Object.keys(yearMap).sort().at(-1) ?? ''
+        setLatestDataYear(latestYear)
+        if (latestYear)
+            setAreaAvgPrice(
+                Math.round(
+                    yearMap[latestYear].total / yearMap[latestYear].count
+                )
+            )
         setYearlyMarketTrends(
             Object.entries(yearMap)
                 .sort(([a], [b]) => a.localeCompare(b))
@@ -166,15 +124,21 @@ export default function MarketAnalysisInsights() {
                     volume: count,
                 }))
         )
+
+        const cutoff = latestYear ? String(Number(latestYear) - 3) : '0'
+        const recent = transactionData.filter((t) => {
+            const d = new Date(t.transactionDate)
+            return !isNaN(d.getTime()) && String(d.getFullYear()) >= cutoff
+        })
+        const pool = recent.length > 0 ? recent : transactionData
         const typeMap: Record<string, { total: number; count: number }> = {}
-        transactionData.forEach((t) => {
-            const propertyTypeLabel = t.propertyType?.prefLabel
-            if (!propertyTypeLabel || !t.pricePaid) return
-            const label =
-                PROPTYPE_LABELS[propertyTypeLabel] ?? propertyTypeLabel
-            if (!typeMap[label]) typeMap[label] = { total: 0, count: 0 }
-            typeMap[label].total += t.pricePaid
-            typeMap[label].count += 1
+        pool.forEach((t) => {
+            const label = t.propertyType?.prefLabel
+            if (!label || !t.pricePaid) return
+            const key = PROPTYPE_LABELS[label] ?? label
+            if (!typeMap[key]) typeMap[key] = { total: 0, count: 0 }
+            typeMap[key].total += t.pricePaid
+            typeMap[key].count += 1
         })
         setPropTypeInfo(
             Object.entries(typeMap).map(([type, { total, count }]) => ({
@@ -252,10 +216,10 @@ export default function MarketAnalysisInsights() {
                             </div>
                             <div>
                                 <p className={styles.analysisRowLabel}>
-                                    Sales Analysed
+                                    Based On
                                 </p>
                                 <p className={styles.analysisValue}>
-                                    {totalTransactions}
+                                    {totalTransactions} sales
                                 </p>
                             </div>
                             <div>
@@ -279,7 +243,10 @@ export default function MarketAnalysisInsights() {
                                 />
                                 <div className={styles.analysisAreaHeaderText}>
                                     <span>Price Trends (Yearly)</span>
-                                    <p className={styles.muted}>Average sale price per year for properties in your postcode area</p>
+                                    <p className={styles.muted}>
+                                        Average sale price per year for
+                                        properties in your postcode area
+                                    </p>
                                 </div>
                             </div>
                             <ResponsiveContainer width="100%" height={230}>
@@ -293,10 +260,7 @@ export default function MarketAnalysisInsights() {
                                     />
                                     <XAxis
                                         dataKey="year"
-                                        interval={0}
-                                        type="category"
-                                        scale="band"
-                                        tick={<PlainTick />}
+                                        tick={{ fontSize: 11 }}
                                     />
                                     <YAxis
                                         tickFormatter={fmtPrice}
@@ -346,8 +310,17 @@ export default function MarketAnalysisInsights() {
                                     color="var(--color-accent)"
                                 />
                                 <div className={styles.analysisAreaHeaderText}>
-                                    <span>Average Prices by Property Type</span>
-                                    <p className={styles.muted}>How prices compare across flats, terraced, semi-detached and detached homes in this area</p>
+                                    <span>
+                                        Average Prices by Property Type{' '}
+                                        {latestDataYear
+                                            ? `(${Number(latestDataYear) - 3}–${latestDataYear})`
+                                            : ''}
+                                    </span>
+                                    <p className={styles.muted}>
+                                        How prices compare across flats,
+                                        terraced, semi-detached and detached
+                                        homes in this area
+                                    </p>
                                 </div>
                             </div>
                             <ResponsiveContainer width="100%" height={280}>
@@ -401,7 +374,10 @@ export default function MarketAnalysisInsights() {
                                 <Home size={24} color="var(--color-accent)" />
                                 <div className={styles.analysisAreaHeaderText}>
                                     <span>Recent sales in your area</span>
-                                    <p className={styles.muted}>The 5 most recent property transactions recorded by HM Land Registry near you</p>
+                                    <p className={styles.muted}>
+                                        The 5 most recent property transactions
+                                        recorded by HM Land Registry near you
+                                    </p>
                                 </div>
                             </div>
                             <table className={styles.analysisTable}>
