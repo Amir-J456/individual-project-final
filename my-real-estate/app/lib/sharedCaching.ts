@@ -25,6 +25,9 @@ export async function getSharedCache(
     }
     const fetched = await fetchFn()
 
+    const isEmpty = Array.isArray(fetched) ? fetched.length === 0 : fetched == null
+    if (isEmpty) return { data: fetched, source: 'new' }
+
     const updateData = { ...(RespCache?.data ?? {}), [dataKey]: fetched }
 
     if (RespCache) {

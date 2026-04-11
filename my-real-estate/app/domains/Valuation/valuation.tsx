@@ -14,6 +14,24 @@ export function Valuation() {
     const [error, setError] = useState('')
     const [propertyBreakdown, setPropertyBreakdown] =
         useState<ValuationRecord | null>(null)
+    const [baseYear, setBaseYear] = useState('')
+
+    const handleRefresh = async () => {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) return
+        const { data: propertyInfo } = await supabase
+            .from('user_property')
+            .select('postcode')
+            .eq('user_id', user.id)
+            .maybeSingle()
+        if (propertyInfo?.postcode) {
+            const district = propertyInfo.postcode.split(' ')[0]
+            await supabase.from('property_market_info').delete().eq('postcode', district)
+        }
+        setPropertyBreakdown(null)
+        setError('')
+        fetchValuation()
+    }
 
     const fetchValuation = async () => {
         setIsLoading(true)
@@ -46,24 +64,32 @@ export function Valuation() {
 
         const conditionAdj = valData?.ratings?.adjustmentPercent ?? 0
 
-        const responseVal = await fetch(
-            `/api/valuation?postcode=${encodeURIComponent(propertyInfo.postcode)}`
-        )
-        const json = await responseVal.json()
-        const transactions = json?.data ?? []
+        const json = await (await fetch(`/api/valuation?postcode=${encodeURIComponent(propertyInfo.postcode)}`)).json()
+        const transactions: { pricePaid: number; transactionDate: string }[] = json?.data ?? []
 
-        const housePrice = transactions
-            .map((t: { pricePaid: number }) => t.pricePaid)
-            .filter(Boolean)
-        if (housePrice.length === 0) {
-            setError('No comparable transactions found for valuation.')
+        if (transactions.length === 0) {
             setIsLoading(false)
             return
         }
-        const baseHousePrice = Math.round(
-            housePrice.reduce((a: number, b: number) => a + b, 0) /
-                housePrice.length
-        )
+
+        const yearMap: Record<string, { total: number; count: number }> = {}
+        transactions.forEach((t) => {
+            const d = new Date(t.transactionDate)
+            const year = isNaN(d.getTime()) ? '' : String(d.getFullYear())
+            if (!year || !t.pricePaid) return
+            if (!yearMap[year]) yearMap[year] = { total: 0, count: 0 }
+            yearMap[year].total += t.pricePaid
+            yearMap[year].count += 1
+        })
+
+        const latestEntry = Object.entries(yearMap).sort(([a], [b]) => a.localeCompare(b)).at(-1)
+        if (!latestEntry) {
+            setIsLoading(false)
+            return
+        }
+        const [latestYear, { total, count }] = latestEntry
+        setBaseYear(latestYear)
+        const baseHousePrice = Math.round(total / count)
         const marketTrendResp = await fetch(
             `/api/market?postcode=${encodeURIComponent(propertyInfo.postcode)}`
         )
@@ -107,6 +133,24 @@ export function Valuation() {
 
             {isLoading && (
                 <p className={styles.muted}>Calculating valuation...</p>
+            )}
+            {!isLoading && propertyValue && (
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <button
+                        onClick={handleRefresh}
+                        style={{
+                            padding: '6px 14px',
+                            borderRadius: '8px',
+                            border: '1px solid var(--color-border)',
+                            background: 'transparent',
+                            color: 'var(--color-text-muted)',
+                            fontSize: '13px',
+                            cursor: 'pointer',
+                        }}
+                    >
+                        Refresh Data
+                    </button>
+                </div>
             )}
             {error && <p className={styles.onError}>{error}</p>}
 
@@ -154,7 +198,7 @@ export function Valuation() {
                         </h3>
                         <div className={styles.breakdownRow}>
                             <span className={styles.muted}>
-                                Base Market Value (Area Average)
+                                Area Average ({baseYear || 'latest'})
                             </span>
                             <span>
                                 £{propertyBreakdown.basePrice.toLocaleString()}
