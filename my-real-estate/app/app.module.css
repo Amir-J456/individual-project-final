@@ -1,9 +1,9 @@
-.container{
+.container {
     display: flex;
     min-height: 100vh;
-    background: var(--backgroundColour);
+    background: var(--backgroundcolour);
 }
-.main{
-    flex:1;
+.main {
+    flex: 1;
     padding: 32px;
 }

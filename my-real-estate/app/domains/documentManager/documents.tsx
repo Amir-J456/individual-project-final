@@ -127,7 +127,7 @@ export default function Documents() {
         <div className={styles.documentsPage}>
             <div>
                 <h1 className={styles.documentsHeader}>Documents Manager</h1>
-                <p className={styles.muted}></p>
+                <p className={styles.muted}>Upload and organise your property documents</p>
             </div>
             {error && <p className={styles.onError}>{error}</p>}
             <div className={styles.statsRows}>
@@ -180,7 +180,7 @@ export default function Documents() {
             <div className={styles.uploadArea}>
                 <label
                     className={styles.uploadBox}
-                    onDrag={(e) => e.dataTransfer.files?.[0]}
+                    onDragOver={(e) => e.preventDefault()}
                     onDrop={(e) => {
                         e.preventDefault()
                         e.stopPropagation()
