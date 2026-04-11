@@ -97,7 +97,6 @@ export default function Settings() {
                 <p className={styles.muted}>Manage your account and property</p>
             </div>
 
-            {/* Account Info */}
             <div className={styles.settingsSection}>
                 <div className={styles.sectionHeader}>
                     <User size={18} color="var(--color-accent)" />
@@ -115,7 +114,6 @@ export default function Settings() {
                 </div>
             </div>
 
-            {/* Property Details */}
             <div className={styles.settingsSection}>
                 <div className={styles.sectionHeader}>
                     <span>Property Details</span>
@@ -201,7 +199,6 @@ export default function Settings() {
                 </button>
             </div>
 
-            {/* Remove Property */}
             <div className={`${styles.settingsSection} ${styles.dangerSection}`}>
                 <div className={styles.sectionHeader}>
                     <AlertTriangle size={18} color="var(--color-error)" />

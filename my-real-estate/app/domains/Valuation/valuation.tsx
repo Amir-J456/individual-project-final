@@ -47,7 +47,7 @@ export function Valuation() {
         const conditionAdj = valData?.ratings?.adjustmentPercent ?? 0
 
         const responseVal = await fetch(
-            `/api/valuation?postcode=${encodeURIComponent(propertyInfo.postcode)}&propertyType=${encodeURIComponent(propertyInfo.property_type)}`
+            `/api/valuation?postcode=${encodeURIComponent(propertyInfo.postcode)}`
         )
         const json = await responseVal.json()
         const transactions = json?.data ?? []
@@ -166,7 +166,7 @@ export function Valuation() {
                                 {propertyBreakdown.marketTrendPercentage >= 0
                                     ? '+'
                                     : ''}
-                                {propertyBreakdown.marketTrendPercentage.toFixed(2)}%)
+                                {(propertyBreakdown.marketTrendPercentage * 100).toFixed(2)}%)
                             </span>
                             <span
                                 className={
