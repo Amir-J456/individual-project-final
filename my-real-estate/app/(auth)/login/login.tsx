@@ -7,14 +7,12 @@ import {
     Mail,
 } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { FcGoogle } from 'react-icons/fc'
 import { supabase } from '../../lib/supabase'
 import styles from '../../styles/auth.module.css'
 
 export default function Login() {
-    const router = useRouter()
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [showPassword, setShowPassword] = useState(false)
@@ -46,7 +44,6 @@ export default function Login() {
             return
         }
         window.location.href = '/'
-        console.log('signInError', signInError)
     }
 
     const GoogleAuth = async () => {
