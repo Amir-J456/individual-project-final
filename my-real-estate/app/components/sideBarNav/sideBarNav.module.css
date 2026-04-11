@@ -18,7 +18,11 @@
     padding-bottom: 20px;
 }
 .iconLogo {
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-accent-dark)
+    );
     padding: 8px;
     border-radius: 8px;
     flex-shrink: 0;
@@ -26,7 +30,11 @@
 .logoText {
     font-size: 20px;
     font-weight: 700;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-text-light));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-text-light)
+    );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -105,6 +113,12 @@
     color: var(--color-accent);
     font-size: 13px;
 }
+.quickStatLink {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
 .bottomSection {
     display: flex;
     flex-direction: column;
@@ -127,7 +141,9 @@
     width: 100%;
     text-align: left;
     text-decoration: none;
-    transition: background 0.15s, color 0.15s;
+    transition:
+        background 0.15s,
+        color 0.15s;
 }
 .bottomButton:hover {
     background: color-mix(in srgb, var(--color-border) 60%, transparent);
@@ -158,7 +174,11 @@
     border: 1px solid var(--color-border);
 }
 .userAvatar {
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-accent-dark)
+    );
     padding: 8px;
     border-radius: 999px;
     flex-shrink: 0;

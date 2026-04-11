@@ -39,8 +39,13 @@ export default function SideBarNav() {
             ])
             setDocCount(count ?? 0)
             if (valuation?.ratings?.assessmentResp) {
-                const resp = valuation.ratings.assessmentResp as Record<string, string>
-                const yes = Object.values(resp).filter((v) => v === 'yes').length
+                const resp = valuation.ratings.assessmentResp as Record<
+                    string,
+                    string
+                >
+                const yes = Object.values(resp).filter(
+                    (v) => v === 'yes'
+                ).length
                 const answered = Object.values(resp).filter(Boolean).length
                 if (answered > 0) {
                     setConditionScore(Math.round((yes / 12) * 10 * 10) / 10)
@@ -95,11 +100,18 @@ export default function SideBarNav() {
                         </div>
                         <div className={styles.quickStatRow}>
                             <span>Condition</span>
-                            <span className={styles.quickStatValue}>
-                                {conditionScore !== null
-                                    ? `${conditionScore}/10`
-                                    : '—'}
-                            </span>
+                            {conditionScore !== null ? (
+                                <span className={styles.quickStatValue}>
+                                    {conditionScore}/10
+                                </span>
+                            ) : (
+                                <Link
+                                    href="/valuation"
+                                    className={styles.quickStatLink}
+                                >
+                                    Assess now
+                                </Link>
+                            )}
                         </div>
                     </div>
                 </div>
