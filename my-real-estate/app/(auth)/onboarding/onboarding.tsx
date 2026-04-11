@@ -34,13 +34,16 @@ export default function Onboarding() {
         if (!user) return
         const { error: networkError } = await supabase
             .from('user_property')
-            .insert({
-                user_id: user.id,
-                address: onboardingFields.address,
-                postcode: onboardingFields.postcode,
-                bedrooms: Number(onboardingFields.bedrooms),
-                property_type: onboardingFields.property_type,
-            })
+            .upsert(
+                {
+                    user_id: user.id,
+                    address: onboardingFields.address,
+                    postcode: onboardingFields.postcode,
+                    bedrooms: Number(onboardingFields.bedrooms),
+                    property_type: onboardingFields.property_type,
+                },
+                { onConflict: 'user_id' }
+            )
         setIsLoading(false)
         if (networkError) {
             setError(networkError.message)
