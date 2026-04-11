@@ -26,9 +26,14 @@
     --color-text-light: #059669;
 }
 body {
-    background: var(--backgroundcolor);
+    background:
+        radial-gradient(ellipse 55% 45% at 85% 5%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 70%),
+        var(--backgroundcolor);
     color: var(--color-text);
     font-family: Arial, Helvetica, sans-serif;
+}
+[data-theme='light'] body {
+    background: var(--backgroundcolor);
 }
 * {
     margin: 0;
