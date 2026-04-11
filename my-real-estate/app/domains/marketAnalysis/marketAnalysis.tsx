@@ -92,14 +92,8 @@ export default function MarketAnalysisInsights() {
         setPostcode(propertyInfo.postcode)
 
         const [valResp, marketResp] = await Promise.all([
-            fetch(
-                `/api/valuation?postcode=${encodeURIComponent(
-                    propertyInfo.postcode
-                )}`
-            ),
-            fetch(
-                `/api/market?postcode=${encodeURIComponent(propertyInfo.postcode)}`
-            ),
+            fetch(`/api/valuation?postcode=${encodeURIComponent(propertyInfo.postcode)}`),
+            fetch(`/api/market?postcode=${encodeURIComponent(propertyInfo.postcode)}`),
         ])
         const valRespJson = await valResp.json()
         const marketRespJson = await marketResp.json()
@@ -113,22 +107,23 @@ export default function MarketAnalysisInsights() {
         setTotalTransactions(transactionData.length)
         setRecentSales(transactionData.slice(0, 5))
 
-        const transactionPrices = transactionData
-            .map((t) => t.pricePaid)
-            .filter(Boolean)
-        setAreaAvgPrice(
-            Math.round(
-                transactionPrices.reduce((a, b) => a + b, 0) /
-                    transactionPrices.length
-            )
-        )
+        const transactionPrices = transactionData.map((t) => t.pricePaid).filter(Boolean)
         const sorted = [...transactionPrices].sort((a, b) => a - b)
         setPriceRange({ min: sorted[0], max: sorted[sorted.length - 1] })
-        setMarketTrend(
-            getMarketTrend(
-                marketRespJson?.data?.hpIndex?.result?.primaryTopic ?? {}
-            )
-        )
+
+        const avgByYear: Record<string, number[]> = {}
+        transactionData.forEach((t) => {
+            const d = new Date(t.transactionDate)
+            const year = isNaN(d.getTime()) ? '' : String(d.getFullYear())
+            if (year && t.pricePaid) {
+                if (!avgByYear[year]) avgByYear[year] = []
+                avgByYear[year].push(t.pricePaid)
+            }
+        })
+        const latestYear = Object.keys(avgByYear).sort().at(-1)
+        const latestPrices = latestYear ? avgByYear[latestYear] : transactionPrices
+        setAreaAvgPrice(Math.round(latestPrices.reduce((a, b) => a + b, 0) / latestPrices.length))
+        setMarketTrend(getMarketTrend(marketRespJson?.data?.hpIndex?.result?.primaryTopic ?? {}))
 
         const extractDate = (raw: unknown): string => {
             if (typeof raw === 'string') return raw
@@ -249,7 +244,7 @@ export default function MarketAnalysisInsights() {
                             </div>
                             <div>
                                 <p className={styles.analysisRowLabel}>
-                                    Area Avg Price
+                                    Current Year Avg
                                 </p>
                                 <p className={styles.analysisValue}>
                                     £{areaAvgPrice.toLocaleString()}
