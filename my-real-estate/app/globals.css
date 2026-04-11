@@ -6,6 +6,7 @@
     --color-text-muted: #9ca3af;
     --color-text: #d1d5db;
     --color-error: #f87171;
+    --color-warning: #f59e0b;
     --color-accent-dark: #059669;
     --color-text-light: #34d399;
 }
@@ -22,6 +23,7 @@
     --color-text-muted: #6b7280;
     --color-text: #111827;
     --color-error: #ef4444;
+    --color-warning: #f59e0b;
     --color-accent-dark: #059669;
     --color-text-light: #059669;
 }
