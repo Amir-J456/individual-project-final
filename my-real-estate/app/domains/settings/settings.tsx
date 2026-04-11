@@ -99,7 +99,19 @@ export default function Settings() {
             data: { user },
         } = await supabase.auth.getUser()
         if (!user) return
-        await supabase.from('user_property').delete().eq('user_id', user.id)
+        const { data: property } = await supabase
+            .from('user_property')
+            .select('postcode')
+            .eq('user_id', user.id)
+            .maybeSingle()
+        await Promise.all([
+            supabase.from('user_property').delete().eq('user_id', user.id),
+            supabase.from('property_valuations').delete().eq('user_id', user.id),
+            supabase.from('property_docs').delete().eq('user_id', user.id),
+            property?.postcode
+                ? supabase.from('property_market_info').delete().eq('postcode', property.postcode)
+                : Promise.resolve(),
+        ])
         router.push('/onboarding')
     }
 
