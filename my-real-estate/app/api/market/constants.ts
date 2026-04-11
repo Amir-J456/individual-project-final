@@ -14,10 +14,13 @@ export const ukHpi_Url = (month: string) =>
 export const hpiMonth = getHpimonthCalc()
 
 export const getMarketTrend = (hpiData: Record<string, unknown>): number => {
-    const currentHpi = hpiData?.['ukhpi:housePriceIndex'] as number
-    const previousHpi = hpiData?.['ukhpi:housePriceIndexSA'] as number
-    if (!currentHpi || !previousHpi) {
-        return 0
+    const annualChange = hpiData?.['ukhpi:percentageAnnualChange'] as number
+    if (annualChange != null && !isNaN(Number(annualChange))) {
+        return parseFloat((Number(annualChange) / 100).toFixed(4))
     }
-    return parseFloat(((currentHpi - previousHpi) / previousHpi).toFixed(4))
+    const monthlyChange = hpiData?.['ukhpi:percentageChange'] as number
+    if (monthlyChange != null && !isNaN(Number(monthlyChange))) {
+        return parseFloat((Number(monthlyChange) / 100).toFixed(4))
+    }
+    return 0
 }

@@ -2,14 +2,10 @@ import { getSharedCache } from '@/app/lib/sharedCaching'
 import { NextResponse } from 'next/server'
 import { Valuation_URL } from './constants'
 
-// HM Land Registry linked data returns RDF objects or arrays of lang-tagged strings
-// e.g. pricePaid: { _value: 500000, _datatype: "xsd:integer" }
-// e.g. prefLabel: [{ _value: "Terraced house", _lang: "en" }, { _value: "Tŷ teras", _lang: "cy" }]
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const rdfVal = (v: any): any => {
     if (!v) return v
     if (Array.isArray(v)) {
-        // pick the English entry, or first entry
         const en = v.find((x: any) => x?._lang === 'en') ?? v[0]
         return rdfVal(en)
     }
