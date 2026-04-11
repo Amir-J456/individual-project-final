@@ -23,14 +23,20 @@ function makeChain(chainResolved: unknown, maybeSingleResolved?: unknown) {
     const chain = Object.assign(Promise.resolve(chainResolved), {
         select: jest.fn(),
         eq: jest.fn(),
-        maybeSingle: jest.fn().mockResolvedValue(maybeSingleResolved ?? chainResolved),
+        maybeSingle: jest
+            .fn()
+            .mockResolvedValue(maybeSingleResolved ?? chainResolved),
     }) as unknown as Promise<unknown> & Record<string, jest.Mock>
     chain.select.mockReturnValue(chain)
     chain.eq.mockReturnValue(chain)
     return chain
 }
 
-const mockUser = { id: 'user-1', email: 'john@example.com', created_at: '2024-01-15T10:00:00Z' }
+const mockUser = {
+    id: 'user-1',
+    email: 'john@example.com',
+    created_at: '2024-01-15T10:00:00Z',
+}
 
 beforeEach(() => {
     jest.clearAllMocks()

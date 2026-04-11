@@ -119,7 +119,9 @@
     font-size: 0.8rem;
     font-weight: 500;
     cursor: pointer;
-    transition: border-color 0.2s, color 0.2s;
+    transition:
+        border-color 0.2s,
+        color 0.2s;
 }
 .tagButton:hover {
     border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);

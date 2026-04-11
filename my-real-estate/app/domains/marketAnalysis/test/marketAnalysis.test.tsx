@@ -4,9 +4,15 @@ import userEvent from '@testing-library/user-event'
 import MarketAnalysisInsights from '../marketAnalysis'
 
 jest.mock('recharts', () => ({
-    ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-    LineChart: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-    BarChart: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+    ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
+        <div>{children}</div>
+    ),
+    LineChart: ({ children }: { children: React.ReactNode }) => (
+        <div>{children}</div>
+    ),
+    BarChart: ({ children }: { children: React.ReactNode }) => (
+        <div>{children}</div>
+    ),
     Line: () => null,
     Bar: () => null,
     XAxis: () => null,
@@ -34,7 +40,9 @@ function makeChain(chainResolved: unknown, maybeSingleResolved?: unknown) {
         select: jest.fn(),
         eq: jest.fn(),
         delete: jest.fn(),
-        maybeSingle: jest.fn().mockResolvedValue(maybeSingleResolved ?? chainResolved),
+        maybeSingle: jest
+            .fn()
+            .mockResolvedValue(maybeSingleResolved ?? chainResolved),
     }) as unknown as Promise<unknown> & Record<string, jest.Mock>
     chain.select.mockReturnValue(chain)
     chain.eq.mockReturnValue(chain)
@@ -43,16 +51,27 @@ function makeChain(chainResolved: unknown, maybeSingleResolved?: unknown) {
 }
 
 const mockUser = { id: 'user-1', email: 'test@example.com' }
-const mockTransaction = { pricePaid: 350000, transactionDate: '2024-01-01', propertyType: { prefLabel: 'Flat' } }
+const mockTransaction = {
+    pricePaid: 350000,
+    transactionDate: '2024-01-01',
+    propertyType: { prefLabel: 'Flat' },
+}
 
 beforeEach(() => {
     jest.clearAllMocks()
     mockGetUser.mockResolvedValue({ data: { user: mockUser } } as never)
     global.fetch = jest.fn().mockImplementation((url: string) => {
         if (String(url).includes('/api/valuation')) {
-            return Promise.resolve({ json: () => Promise.resolve({ data: [mockTransaction] }) })
+            return Promise.resolve({
+                json: () => Promise.resolve({ data: [mockTransaction] }),
+            })
         }
-        return Promise.resolve({ json: () => Promise.resolve({ data: { hpIndex: { result: { primaryTopic: {} } } } }) })
+        return Promise.resolve({
+            json: () =>
+                Promise.resolve({
+                    data: { hpIndex: { result: { primaryTopic: {} } } },
+                }),
+        })
     }) as jest.Mock
 })
 
@@ -66,7 +85,9 @@ describe('MarketAnalysisInsights', () => {
     it('shows postcode area insights after data loads', async () => {
         mockFrom.mockImplementation((table: string) => {
             if (table === 'user_property') {
-                return makeChain(null, { data: { postcode: 'W9 1JH', property_type: 'Flat' } })
+                return makeChain(null, {
+                    data: { postcode: 'W9 1JH', property_type: 'Flat' },
+                })
             }
             return makeChain(null, { data: null })
         })
@@ -77,10 +98,16 @@ describe('MarketAnalysisInsights', () => {
     })
 
     it('refresh button calls delete on property_market_info cache', async () => {
-        const mockDelete = jest.fn().mockReturnValue({ eq: jest.fn().mockResolvedValue({ error: null }) })
+        const mockDelete = jest
+            .fn()
+            .mockReturnValue({
+                eq: jest.fn().mockResolvedValue({ error: null }),
+            })
         mockFrom.mockImplementation((table: string) => {
             if (table === 'user_property') {
-                return makeChain(null, { data: { postcode: 'W9 1JH', property_type: 'Flat' } })
+                return makeChain(null, {
+                    data: { postcode: 'W9 1JH', property_type: 'Flat' },
+                })
             }
             const chain = makeChain(null, { data: null })
             if (table === 'property_market_info') chain.delete = mockDelete

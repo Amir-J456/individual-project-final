@@ -88,7 +88,11 @@ export default function Onboarding() {
                                         key={features.title}
                                         className={styles.featuresArea}
                                     >
-                                        <div className={styles.featuresIconStyling}>
+                                        <div
+                                            className={
+                                                styles.featuresIconStyling
+                                            }
+                                        >
                                             <FeatureIcon
                                                 size={18}
                                                 color="var(--color-accent)"
@@ -173,11 +177,12 @@ export default function Onboarding() {
                                         </button>
                                     ))}
                                 </div>
-                                {subAttempt && !onboardingFields.property_type && (
-                                    <p className={styles.onError}>
-                                        Please select a property type
-                                    </p>
-                                )}
+                                {subAttempt &&
+                                    !onboardingFields.property_type && (
+                                        <p className={styles.onError}>
+                                            Please select a property type
+                                        </p>
+                                    )}
                             </div>
                             <div className={styles.fieldStyles}>
                                 <label className={styles.loginLabel}>
@@ -257,7 +262,10 @@ export default function Onboarding() {
                                                 className={`${styles.goalCheck} ${selected ? styles.goalCheckActive : ''}`}
                                             >
                                                 {selected && (
-                                                    <Check size={12} color="white" />
+                                                    <Check
+                                                        size={12}
+                                                        color="white"
+                                                    />
                                                 )}
                                             </div>
                                         </button>

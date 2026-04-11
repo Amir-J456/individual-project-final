@@ -1,9 +1,9 @@
 'use client'
+import { PROPERTY_TYPES } from '@/app/(auth)/onboarding/constants'
 import { supabase } from '@/app/lib/supabase'
 import { AlertTriangle, Save, User } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { PROPERTY_TYPES } from '@/app/(auth)/onboarding/constants'
 import styles from './settings.module.css'
 
 export default function Settings() {
@@ -106,10 +106,16 @@ export default function Settings() {
             .maybeSingle()
         await Promise.all([
             supabase.from('user_property').delete().eq('user_id', user.id),
-            supabase.from('property_valuations').delete().eq('user_id', user.id),
+            supabase
+                .from('property_valuations')
+                .delete()
+                .eq('user_id', user.id),
             supabase.from('property_docs').delete().eq('user_id', user.id),
             property?.postcode
-                ? supabase.from('property_market_info').delete().eq('postcode', property.postcode)
+                ? supabase
+                      .from('property_market_info')
+                      .delete()
+                      .eq('postcode', property.postcode)
                 : Promise.resolve(),
         ])
         router.push('/onboarding')
@@ -138,8 +144,13 @@ export default function Settings() {
                     </div>
                     <div className={styles.infoRow}>
                         <span className={styles.infoLabel}>Theme</span>
-                        <button className={styles.themeToggle} onClick={toggleTheme}>
-                            {theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
+                        <button
+                            className={styles.themeToggle}
+                            onClick={toggleTheme}
+                        >
+                            {theme === 'dark'
+                                ? 'Switch to Light'
+                                : 'Switch to Dark'}
                         </button>
                     </div>
                 </div>
@@ -156,7 +167,10 @@ export default function Settings() {
                             className={styles.input}
                             value={fields.address}
                             onChange={(e) =>
-                                setFields({ ...fields, address: e.target.value })
+                                setFields({
+                                    ...fields,
+                                    address: e.target.value,
+                                })
                             }
                             placeholder="e.g. 64 Zoo Lane"
                         />
@@ -181,7 +195,10 @@ export default function Settings() {
                             className={styles.input}
                             value={fields.bedrooms}
                             onChange={(e) =>
-                                setFields({ ...fields, bedrooms: e.target.value })
+                                setFields({
+                                    ...fields,
+                                    bedrooms: e.target.value,
+                                })
                             }
                         >
                             <option value="">Select</option>
@@ -193,14 +210,19 @@ export default function Settings() {
                         </select>
                     </div>
                     <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Property Type</label>
+                        <label className={styles.fieldLabel}>
+                            Property Type
+                        </label>
                         <div className={styles.typeGrid}>
                             {PROPERTY_TYPES.map((type) => (
                                 <button
                                     key={type}
                                     type="button"
                                     onClick={() =>
-                                        setFields({ ...fields, property_type: type })
+                                        setFields({
+                                            ...fields,
+                                            property_type: type,
+                                        })
                                     }
                                     className={`${styles.typeButton} ${fields.property_type === type ? styles.typeButtonActive : ''}`}
                                 >
@@ -230,15 +252,16 @@ export default function Settings() {
                 </button>
             </div>
 
-            <div className={`${styles.settingsSection} ${styles.dangerSection}`}>
+            <div
+                className={`${styles.settingsSection} ${styles.dangerSection}`}
+            >
                 <div className={styles.sectionHeader}>
                     <AlertTriangle size={18} color="var(--color-error)" />
                     <span className={styles.dangerTitle}>Remove Property</span>
                 </div>
                 <p className={styles.muted}>
-                    This will remove your property profile. Your documents and
-                    valuations will remain. You can add a new property through
-                    onboarding.
+                    This will permanently remove your property, documents, and
+                    valuation data. You can re-register through onboarding.
                 </p>
                 {!confirmRemove ? (
                     <button

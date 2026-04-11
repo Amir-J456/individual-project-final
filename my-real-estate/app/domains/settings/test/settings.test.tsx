@@ -23,7 +23,9 @@ function makeChain(chainResolved: unknown, maybeSingleResolved?: unknown) {
         eq: jest.fn(),
         update: jest.fn(),
         delete: jest.fn(),
-        maybeSingle: jest.fn().mockResolvedValue(maybeSingleResolved ?? chainResolved),
+        maybeSingle: jest
+            .fn()
+            .mockResolvedValue(maybeSingleResolved ?? chainResolved),
     }) as unknown as Promise<unknown> & Record<string, jest.Mock>
     chain.select.mockReturnValue(chain)
     chain.eq.mockReturnValue(chain)
@@ -32,8 +34,17 @@ function makeChain(chainResolved: unknown, maybeSingleResolved?: unknown) {
     return chain
 }
 
-const mockUser = { id: 'user-1', email: 'john@example.com', created_at: '2024-01-15T10:00:00Z' }
-const mockProperty = { address: '10 Test Street', postcode: 'W9 1JH', bedrooms: 2, property_type: 'Flat' }
+const mockUser = {
+    id: 'user-1',
+    email: 'john@example.com',
+    created_at: '2024-01-15T10:00:00Z',
+}
+const mockProperty = {
+    address: '10 Test Street',
+    postcode: 'W9 1JH',
+    bedrooms: 2,
+    property_type: 'Flat',
+}
 
 beforeEach(() => {
     jest.clearAllMocks()
@@ -53,7 +64,9 @@ describe('Settings', () => {
     it('populates address input with existing property data', async () => {
         render(<Settings />)
         await waitFor(() => {
-            expect(screen.getByPlaceholderText('e.g. 64 Zoo Lane')).toHaveValue('10 Test Street')
+            expect(screen.getByPlaceholderText('e.g. 64 Zoo Lane')).toHaveValue(
+                '10 Test Street'
+            )
         })
     })
 
@@ -82,8 +95,12 @@ describe('Settings', () => {
 
     it('remove property shows confirm dialog, cancel hides it', async () => {
         render(<Settings />)
-        await waitFor(() => screen.getByRole('button', { name: 'Remove Property' }))
-        await userEvent.click(screen.getByRole('button', { name: 'Remove Property' }))
+        await waitFor(() =>
+            screen.getByRole('button', { name: 'Remove Property' })
+        )
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Remove Property' })
+        )
         expect(screen.getByText(/Are you sure/)).toBeInTheDocument()
         await userEvent.click(screen.getByText('Cancel'))
         expect(screen.queryByText(/Are you sure/)).not.toBeInTheDocument()

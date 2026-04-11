@@ -127,7 +127,9 @@ export default function Documents() {
         <div className={styles.documentsPage}>
             <div>
                 <h1 className={styles.documentsHeader}>Documents Manager</h1>
-                <p className={styles.muted}>Upload and organise your property documents</p>
+                <p className={styles.muted}>
+                    Upload and organise your property documents
+                </p>
             </div>
             {error && <p className={styles.onError}>{error}</p>}
             <div className={styles.statsRows}>

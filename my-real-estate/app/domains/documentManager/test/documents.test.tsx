@@ -13,7 +13,8 @@ jest.mock('@/app/lib/supabase', () => ({
 
 const mockGetUser = jest.mocked(supabase.auth.getUser)
 const mockFrom = supabase.from as jest.Mock
-const mockStorageFrom = (supabase.storage as unknown as { from: jest.Mock }).from
+const mockStorageFrom = (supabase.storage as unknown as { from: jest.Mock })
+    .from
 
 function makeChain(chainResolved: unknown) {
     const chain = Object.assign(Promise.resolve(chainResolved), {
@@ -32,8 +33,22 @@ function makeChain(chainResolved: unknown) {
 
 const mockUser = { id: 'user-1', email: 'test@example.com' }
 const mockDocs = [
-    { pd_id: 1, name: 'contract.pdf', tag: 'Legal', size: 102400, uploaded_at: '2025-01-15T10:00:00Z', file_path: 'user-1/contract.pdf' },
-    { pd_id: 2, name: 'survey.pdf', tag: 'Survey', size: 204800, uploaded_at: '2025-01-10T10:00:00Z', file_path: 'user-1/survey.pdf' },
+    {
+        pd_id: 1,
+        name: 'contract.pdf',
+        tag: 'Legal',
+        size: 102400,
+        uploaded_at: '2025-01-15T10:00:00Z',
+        file_path: 'user-1/contract.pdf',
+    },
+    {
+        pd_id: 2,
+        name: 'survey.pdf',
+        tag: 'Survey',
+        size: 204800,
+        uploaded_at: '2025-01-10T10:00:00Z',
+        file_path: 'user-1/survey.pdf',
+    },
 ]
 
 beforeEach(() => {
@@ -42,7 +57,12 @@ beforeEach(() => {
     mockStorageFrom.mockReturnValue({
         upload: jest.fn().mockResolvedValue({ error: null }),
         remove: jest.fn().mockResolvedValue({ error: null }),
-        createSignedUrl: jest.fn().mockResolvedValue({ data: { signedUrl: 'http://test' }, error: null }),
+        createSignedUrl: jest
+            .fn()
+            .mockResolvedValue({
+                data: { signedUrl: 'http://test' },
+                error: null,
+            }),
     })
 })
 

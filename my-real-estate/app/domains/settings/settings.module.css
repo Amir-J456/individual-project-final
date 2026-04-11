@@ -114,7 +114,11 @@
     align-items: center;
     gap: 8px;
     padding: 10px 20px;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-accent-dark)
+    );
     color: white;
     border: none;
     border-radius: 8px;
@@ -122,7 +126,8 @@
     font-weight: 500;
     cursor: pointer;
     align-self: flex-start;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent) 25%, transparent);
+    box-shadow: 0 4px 12px
+        color-mix(in srgb, var(--color-accent) 25%, transparent);
     transition: opacity 0.15s;
 }
 .saveButton:disabled {
@@ -211,5 +216,7 @@
     animation: spin 0.6s linear infinite;
 }
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }

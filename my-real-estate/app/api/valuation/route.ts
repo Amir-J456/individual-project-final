@@ -2,29 +2,27 @@ import { getSharedCache } from '@/app/lib/sharedCaching'
 import { NextResponse } from 'next/server'
 import { Valuation_URL } from './constants'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const rdfVal = (v: any): any => {
-    if (!v) return v
-    if (Array.isArray(v)) {
-        const en = v.find((x: any) => x?._lang === 'en') ?? v[0]
-        return rdfVal(en)
+const unwrap = (val: any): any => {
+    if (!val) return val
+    if (Array.isArray(val)) {
+        const match = val.find((x: any) => x?._lang === 'en') ?? val[0]
+        return unwrap(match)
     }
-    if (typeof v === 'object' && '_value' in v) return v._value
-    return v
+    if (typeof val === 'object' && '_value' in val) return val._value
+    return val
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const normaliseItem = (item: any) => ({
+const formatTransaction = (item: any) => ({
     ...item,
-    pricePaid: Number(rdfVal(item.pricePaid)),
-    transactionDate: String(rdfVal(item.transactionDate) ?? ''),
+    pricePaid: Number(unwrap(item.pricePaid)),
+    transactionDate: String(unwrap(item.transactionDate) ?? ''),
     propertyType: item.propertyType
-        ? { prefLabel: String(rdfVal(item.propertyType.prefLabel) ?? '') }
+        ? { prefLabel: String(unwrap(item.propertyType.prefLabel) ?? '') }
         : undefined,
     address: item.propertyAddress
         ? {
-              paon: String(rdfVal(item.propertyAddress.paon) ?? ''),
-              street: String(rdfVal(item.propertyAddress.street) ?? ''),
+              paon: String(unwrap(item.propertyAddress.paon) ?? ''),
+              street: String(unwrap(item.propertyAddress.street) ?? ''),
           }
         : undefined,
 })
@@ -32,7 +30,7 @@ const normaliseItem = (item: any) => ({
 export async function GET(req: Request) {
     const { searchParams } = new URL(req.url)
     const postcode = searchParams.get('postcode')
-    const propType = searchParams?.get('propertyType')
+    const propType = searchParams.get('propertyType')
     if (!postcode) {
         return NextResponse.json({ error: 'Missing postcode' }, { status: 400 })
     }
@@ -51,7 +49,10 @@ export async function GET(req: Request) {
             return data?.result?.items ?? []
         })
         const items = Array.isArray(response.data) ? response.data : []
-        return NextResponse.json({ ...response, data: items.map(normaliseItem) })
+        return NextResponse.json({
+            ...response,
+            data: items.map(formatTransaction),
+        })
     } catch {
         return NextResponse.json(
             { error: 'Failed to fetch valuation data' },
