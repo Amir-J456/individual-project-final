@@ -4,12 +4,11 @@ import {
     ArrowRight,
     CirclePlus,
     Home,
-    TrendingDown,
     TrendingUp,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { actions, stats } from './overview.constants'
+import { actions } from './overview.constants'
 import styles from './overview.module.css'
 
 export function Overview() {
@@ -20,6 +19,8 @@ export function Overview() {
         bedrooms: number
     } | null>(null)
     const [firstName, setFirstName] = useState('')
+    const [docCount, setDocCount] = useState<number>(0)
+    const [conditionScore, setConditionScore] = useState<number | null>(null)
 
     useEffect(() => {
         const getPropertyData = async () => {
@@ -28,12 +29,32 @@ export function Overview() {
             } = await supabase.auth.getUser()
             if (!user) return
             setFirstName(user.email?.split('@')[0] ?? '')
-            const { data: propertyInfo } = await supabase
-                .from('user_property')
-                .select('address, postcode, property_type, bedrooms')
-                .eq('user_id', user.id)
-                .maybeSingle()
+            const [{ data: propertyInfo }, { count }, { data: valuation }] =
+                await Promise.all([
+                    supabase
+                        .from('user_property')
+                        .select('address, postcode, property_type, bedrooms')
+                        .eq('user_id', user.id)
+                        .maybeSingle(),
+                    supabase
+                        .from('property_docs')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('user_id', user.id),
+                    supabase
+                        .from('property_valuations')
+                        .select('ratings')
+                        .eq('user_id', user.id)
+                        .maybeSingle(),
+                ])
             if (propertyInfo) setPropertyFields(propertyInfo)
+            setDocCount(count ?? 0)
+            if (valuation?.ratings?.assessmentResp) {
+                const resp = valuation.ratings.assessmentResp as Record<string, string>
+                const yes = Object.values(resp).filter((v) => v === 'yes').length
+                const answered = Object.values(resp).filter(Boolean).length
+                if (answered > 0)
+                    setConditionScore(Math.round((yes / 12) * 10 * 10) / 10)
+            }
         }
         getPropertyData()
     }, [])
@@ -94,32 +115,42 @@ export function Overview() {
             )}
 
             <div className={styles.statsBox}>
-                {stats.map((propStat) => (
-                    <div
-                        key={propStat.label}
-                        className={styles.overviewBackground}
-                    >
-                        <p className={styles.muted}>{propStat.label}</p>
-                        <p className={styles.statValue}>{propStat.value}</p>
-                        <p
-                            className={`${styles.analyticsBoard} ${
-                                propStat.trend === 'up'
-                                    ? styles.trendUpStyle
-                                    : propStat.trend === 'down'
-                                      ? styles.trendDownStyle
-                                      : styles.muted
-                            }`}
-                        >
-                            {propStat.trend === 'up' && (
-                                <TrendingUp size={12} />
-                            )}
-                            {propStat.trend === 'down' && (
-                                <TrendingDown size={12} />
-                            )}
-                            {propStat.change}
-                        </p>
-                    </div>
-                ))}
+                <Link href="/valuation" className={`${styles.overviewBackground} ${styles.overviewBackgroundLink}`}>
+                    <p className={styles.muted}>Estimated Value</p>
+                    <p className={styles.statValue}>See Valuation</p>
+                    <p className={`${styles.analyticsBoard} ${styles.muted}`}>
+                        <ArrowRight size={12} />
+                        View breakdown
+                    </p>
+                </Link>
+                <div className={styles.overviewBackground}>
+                    <p className={styles.muted}>Documents</p>
+                    <p className={styles.statValue}>{docCount}</p>
+                    <p className={`${styles.analyticsBoard} ${styles.muted}`}>
+                        {docCount === 0 ? 'None uploaded' : `${docCount} stored`}
+                    </p>
+                </div>
+                <div className={styles.overviewBackground}>
+                    <p className={styles.muted}>Condition Score</p>
+                    <p className={styles.statValue}>
+                        {conditionScore !== null ? `${conditionScore}/10` : '—'}
+                    </p>
+                    <p className={`${styles.analyticsBoard} ${conditionScore !== null ? styles.trendUpStyle : styles.muted}`}>
+                        {conditionScore !== null ? (
+                            <><TrendingUp size={12} /> Assessed</>
+                        ) : (
+                            'Not assessed'
+                        )}
+                    </p>
+                </div>
+                <Link href="/market" className={`${styles.overviewBackground} ${styles.overviewBackgroundLink}`}>
+                    <p className={styles.muted}>Market Analysis</p>
+                    <p className={styles.statValue}>View</p>
+                    <p className={`${styles.analyticsBoard} ${styles.muted}`}>
+                        <ArrowRight size={12} />
+                        Local trends
+                    </p>
+                </Link>
             </div>
 
             <div>

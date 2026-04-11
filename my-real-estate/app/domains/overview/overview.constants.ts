@@ -1,32 +1,6 @@
 import { Calculator, ClipboardList, FolderOpen, TrendingUp } from 'lucide-react'
-import { NavActions, NavBarStats } from './overview.models'
+import { NavActions } from './overview.models'
 
-export const stats: NavBarStats[] = [
-    {
-        label: 'Estimated Value',
-        value: '£425,000',
-        change: '+2.3%',
-        trend: 'up',
-    },
-    {
-        label: 'Market Average',
-        value: '£398,000',
-        change: '+1.8%',
-        trend: 'up',
-    },
-    {
-        label: 'Documents',
-        value: '0',
-        change: 'None uploaded',
-        trend: 'stable',
-    },
-    {
-        label: 'Condition Score',
-        value: '—',
-        change: 'Not assessed',
-        trend: 'stable',
-    },
-]
 
 export const actions: NavActions[] = [
     {

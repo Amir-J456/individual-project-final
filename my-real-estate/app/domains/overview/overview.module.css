@@ -17,6 +17,11 @@
 .overviewBackground:hover {
     border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
+.overviewBackgroundLink {
+    display: block;
+    color: var(--color-text);
+    text-decoration: none;
+}
 .statsBox {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
