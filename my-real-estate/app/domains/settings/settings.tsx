@@ -10,6 +10,19 @@ export default function Settings() {
     const router = useRouter()
     const [email, setEmail] = useState('')
     const [memberSince, setMemberSince] = useState('')
+    const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+
+    useEffect(() => {
+        const saved = localStorage.getItem('theme') as 'dark' | 'light' | null
+        setTheme(saved ?? 'dark')
+    }, [])
+
+    const toggleTheme = () => {
+        const next = theme === 'dark' ? 'light' : 'dark'
+        document.documentElement.setAttribute('data-theme', next)
+        localStorage.setItem('theme', next)
+        setTheme(next)
+    }
     const [isSaving, setIsSaving] = useState(false)
     const [saveError, setSaveError] = useState('')
     const [saveSuccess, setSaveSuccess] = useState(false)
@@ -110,6 +123,12 @@ export default function Settings() {
                     <div className={styles.infoRow}>
                         <span className={styles.infoLabel}>Member since</span>
                         <span className={styles.infoValue}>{memberSince}</span>
+                    </div>
+                    <div className={styles.infoRow}>
+                        <span className={styles.infoLabel}>Theme</span>
+                        <button className={styles.themeToggle} onClick={toggleTheme}>
+                            {theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
+                        </button>
                     </div>
                 </div>
             </div>

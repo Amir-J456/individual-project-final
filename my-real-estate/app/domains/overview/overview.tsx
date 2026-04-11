@@ -167,7 +167,7 @@ export function Overview() {
                                 <div className={styles.navIcon}>
                                     <ActionIcon
                                         size={20}
-                                        color="var(--color-accent)"
+                                        color="white"
                                     />
                                 </div>
                                 <div className={styles.navText}>
