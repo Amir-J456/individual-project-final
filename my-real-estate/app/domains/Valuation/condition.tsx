@@ -1,9 +1,15 @@
 'use client'
 import { supabase } from '@/app/lib/supabase'
-import { AlertTriangle, Check, ChevronLeft, ClipboardList, X } from 'lucide-react'
+import {
+    AlertTriangle,
+    Check,
+    ChevronLeft,
+    ClipboardList,
+    X,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { ASSESSMENT_ITEMS } from './valuation.models'
 import styles from './condition.module.css'
+import { ASSESSMENT_ITEMS } from './valuation.models'
 
 export function Condition() {
     const [currentStep, setCurrentStep] = useState<number | null>(null)
@@ -98,9 +104,7 @@ export function Condition() {
     return (
         <div className={styles.conditionPage}>
             <div>
-                <h1 className={styles.conditionHeader}>
-                    Condition Assessment
-                </h1>
+                <h1 className={styles.conditionHeader}>Condition Assessment</h1>
                 <p className={styles.muted}>
                     Assess your property's condition to understand its impact on
                     market value
@@ -108,7 +112,11 @@ export function Condition() {
             </div>
 
             <div className={styles.noticeBanner}>
-                <AlertTriangle size={18} color="#f59e0b" style={{ flexShrink: 0 }} />
+                <AlertTriangle
+                    size={18}
+                    color="var(--color-warning)"
+                    className={styles.shrink}
+                />
                 <div>
                     <p className={styles.noticeTitle}>Self-Assessment Tool</p>
                     <p className={styles.muted}>
@@ -125,11 +133,15 @@ export function Condition() {
                             <p className={styles.scoreCellLabel}>
                                 Condition Score
                             </p>
-                            <p className={`${styles.scoreCellValue} ${answeredCount > 0 ? getScoreStyle(score) : ''}`}>
+                            <p
+                                className={`${styles.scoreCellValue} ${answeredCount > 0 ? getScoreStyle(score) : ''}`}
+                            >
                                 {answeredCount > 0 ? `${score}/10` : '—'}
                             </p>
                             {answeredCount > 0 && (
-                                <p className={`${styles.scoreLabel} ${getScoreStyle(score)}`}>
+                                <p
+                                    className={`${styles.scoreLabel} ${getScoreStyle(score)}`}
+                                >
                                     {getScoreLabel(score)}
                                 </p>
                             )}
@@ -148,7 +160,9 @@ export function Condition() {
                             <p className={styles.scoreCellLabel}>
                                 Value Impact
                             </p>
-                            <p className={`${styles.scoreCellValue} ${answeredCount > 0 ? styles.pos : ''}`}>
+                            <p
+                                className={`${styles.scoreCellValue} ${answeredCount > 0 ? styles.pos : ''}`}
+                            >
                                 {answeredCount > 0
                                     ? `+${((yesCount / ASSESSMENT_ITEMS.length) * 10).toFixed(1)}%`
                                     : '—'}
@@ -191,7 +205,9 @@ export function Condition() {
                             }}
                         />
                     </div>
-                    <p className={styles.questionText}>{currentItem.question}</p>
+                    <p className={styles.questionText}>
+                        {currentItem.question}
+                    </p>
                     <div className={styles.responseButtons}>
                         <button
                             className={`${styles.yesButton} ${assessmentResp[currentItem.id] === 'yes' ? styles.yesButtonAct : ''}`}
@@ -229,10 +245,14 @@ export function Condition() {
                             <p className={styles.scoreCellLabel}>
                                 Condition Score
                             </p>
-                            <p className={`${styles.scoreCellValue} ${getScoreStyle(score)}`}>
+                            <p
+                                className={`${styles.scoreCellValue} ${getScoreStyle(score)}`}
+                            >
                                 {score}/10
                             </p>
-                            <p className={`${styles.scoreLabel} ${getScoreStyle(score)}`}>
+                            <p
+                                className={`${styles.scoreLabel} ${getScoreStyle(score)}`}
+                            >
                                 {getScoreLabel(score)}
                             </p>
                         </div>
@@ -248,7 +268,9 @@ export function Condition() {
                             <p className={styles.scoreCellLabel}>
                                 Value Impact
                             </p>
-                            <p className={`${styles.scoreCellValue} ${styles.pos}`}>
+                            <p
+                                className={`${styles.scoreCellValue} ${styles.pos}`}
+                            >
                                 +
                                 {(
                                     (yesCount / ASSESSMENT_ITEMS.length) *
@@ -258,24 +280,6 @@ export function Condition() {
                             </p>
                             <p className={styles.muted}>Estimated adjustment</p>
                         </div>
-                    </div>
-                    <div className={styles.summaryCard}>
-                        <p className={styles.summaryText}>
-                            Your property has a condition score of{' '}
-                            <strong className={getScoreStyle(score)}>
-                                {score}/10
-                            </strong>
-                            , rated{' '}
-                            <strong className={getScoreStyle(score)}>
-                                {getScoreLabel(score)}
-                            </strong>
-                            .{' '}
-                            {score >= 7
-                                ? 'Your property is in excellent condition and positively adjusts your valuation.'
-                                : score >= 5
-                                  ? 'Good condition with some areas for improvement.'
-                                  : 'Several areas could be improved to increase your property value.'}
-                        </p>
                     </div>
                     <div className={styles.actionRow}>
                         <button

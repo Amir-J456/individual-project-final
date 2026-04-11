@@ -16,16 +16,19 @@
     color: var(--color-accent);
 }
 .mid {
-    color: #f59e0b;
+    color: var(--color-warning);
 }
 .neg {
     color: var(--color-error);
 }
+.shrink {
+    flex-shrink: 0;
+}
 .noticeBanner {
     display: flex;
     gap: 12px;
-    background: color-mix(in srgb, #f59e0b 8%, transparent);
-    border: 1px solid color-mix(in srgb, #f59e0b 25%, transparent);
+    background: color-mix(in srgb, var(--color-warning) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-warning) 25%, transparent);
     border-radius: 10px;
     padding: 14px 16px;
     align-items: flex-start;
@@ -33,7 +36,7 @@
 .noticeTitle {
     font-size: 0.875rem;
     font-weight: 600;
-    color: #fbbf24;
+    color: var(--color-warning);
     margin-bottom: 4px;
 }
 .scoreOverview {
@@ -67,14 +70,19 @@
     align-items: center;
     gap: 10px;
     padding: 14px 28px;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-accent-dark)
+    );
     color: white;
     border: none;
     border-radius: 10px;
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--color-accent) 30%, transparent);
+    box-shadow: 0 4px 16px
+        color-mix(in srgb, var(--color-accent) 30%, transparent);
     transition: opacity 0.2s;
     align-self: flex-start;
 }
@@ -116,7 +124,11 @@
 }
 .progressFill {
     height: 100%;
-    background: linear-gradient(90deg, var(--color-accent), var(--color-text-light));
+    background: linear-gradient(
+        90deg,
+        var(--color-accent),
+        var(--color-text-light)
+    );
     border-radius: 999px;
     transition: width 0.3s ease;
 }
@@ -165,7 +177,8 @@
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent) 20%, transparent);
+    box-shadow: 0 4px 12px
+        color-mix(in srgb, var(--color-accent) 20%, transparent);
 }
 .noButton {
     flex: 1;
@@ -201,7 +214,8 @@
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-error) 20%, transparent);
+    box-shadow: 0 4px 12px
+        color-mix(in srgb, var(--color-error) 20%, transparent);
 }
 .backButton {
     display: inline-flex;
@@ -226,17 +240,6 @@
     flex-direction: column;
     gap: 20px;
 }
-.summaryCard {
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    padding: 20px;
-}
-.summaryText {
-    font-size: 0.9rem;
-    color: var(--color-text-muted);
-    line-height: 1.7;
-}
 .actionRow {
     display: flex;
     gap: 12px;
@@ -258,14 +261,19 @@
 }
 .saveButton {
     padding: 10px 24px;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    background: linear-gradient(
+        135deg,
+        var(--color-accent),
+        var(--color-accent-dark)
+    );
     border: none;
     border-radius: 8px;
     color: white;
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent) 25%, transparent);
+    box-shadow: 0 4px 12px
+        color-mix(in srgb, var(--color-accent) 25%, transparent);
     transition: opacity 0.2s;
 }
 .saveButton:hover {
