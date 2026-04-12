@@ -1,7 +1,7 @@
 'use client'
 import { getMarketTrend } from '@/app/api/market/constants'
 import { supabase } from '@/app/lib/supabase'
-import { BarChart3, Home, MapPin, TrendingUp } from 'lucide-react'
+import { AlertCircle, BarChart3, Home, MapPin, TrendingUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
     Bar,
@@ -183,7 +183,12 @@ export default function MarketAnalysisInsights() {
             {isLoading && (
                 <p className={styles.muted}>Loading market data...</p>
             )}
-            {isError && <p className={styles.onError}>{isError}</p>}
+            {isError && (
+                <div className={styles.errorBanner}>
+                    <AlertCircle size={16} />
+                    {isError}
+                </div>
+            )}
             {!isLoading && !isError && (
                 <>
                     <div className={styles.analysisArea}>

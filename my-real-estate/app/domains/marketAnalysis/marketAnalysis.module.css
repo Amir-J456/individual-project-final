@@ -39,6 +39,20 @@
     color: var(--color-error);
     font-size: 14px;
 }
+.errorBanner svg {
+    flex-shrink: 0;
+}
+.errorBanner {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: color-mix(in srgb, var(--color-error) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-error) 25%, transparent);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--color-error);
+}
 .analysisArea {
     background: var(--color-card);
     border: 1px solid var(--color-border);
