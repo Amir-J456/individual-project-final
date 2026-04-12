@@ -98,6 +98,7 @@ export default function Documents() {
         const downloadLink = document.createElement('a')
         downloadLink.href = urlData.signedUrl
         downloadLink.download = fileName
+        downloadLink.target = '_blank'
         downloadLink.click()
     }
     useEffect(() => {

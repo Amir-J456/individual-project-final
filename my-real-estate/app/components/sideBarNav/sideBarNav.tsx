@@ -106,7 +106,7 @@ export default function SideBarNav() {
                                 </span>
                             ) : (
                                 <Link
-                                    href="/valuation"
+                                    href="/condition"
                                     className={styles.quickStatLink}
                                 >
                                     Assess now
