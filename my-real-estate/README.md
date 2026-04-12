@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HomePal
 
-## Getting Started
+This is a property management app dashboard catered to UK homowners for a final year project at City St George's University of London.
+HomePal gives homeowners a compact, user friendly view of their property in regards to:
 
-First, run the development server:
+- estimated market value
+- local sales data
+- documents storage
+- condition assessment tool, using HM Land Registry open data.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**Deployment link:** https://individual-project-final-1xcpg62lp-jahir-amirs-projects.vercel.app
+
+---
+
+## Features
+
+- **Property Valuation** — estimated market value based on recent HM Land Registry transactions near your postcode, with additional adjusted for market trend and property condition.
+- **Condition Assessment** — This is a checklist guiding user through series of questions to deteremine the additional perecentage increase/decrease to their property based on its conditions.
+- **Market Analysis** — yearly price trends based on the area. average prices by property type displayed via a barchart and displays 5 of the most recent transactions of properties in your nearby area.
+- **Document Manager** — upload/download documents related to your property. They can have tags to label the documents with e.g. certificates, surverys etc. Search bar to filter your documents.
+
+---
+
+## Folder Structure
+
+```
+my-real-estate/
+├── app/
+│   ├── api/                  # Next.js API routes
+│   │   ├── valuation/        # HM Land Registry Price Paid data
+│   │   └── market/           # HM Land Registry HPI data
+│   ├── auth/
+│   │   └── callback/         # OAuth PKCE callback handler
+│   ├── (auth)/               # Login and signup pages
+│   ├── components/           # Shared UI (sidebar, navbar)
+│   ├── domains/              # Feature pages and Jest tests
+│   │   ├── overview/
+│   │   ├── Valuation/
+│   │   ├── documentManager/
+│   │   ├── marketAnalysis/
+│   │   └── settings/
+│   ├── lib/                  # Supabase client, shared caching layer
+│   └── globals.css
+├── public/
+└── package.json
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Frontend** — Next.js 16, React 19, TypeScript
+- **Backend** — Next.js API routes, Supabase (auth, database, storage)
+- **Data** — HM Land Registry Price Paid API, UK HPI API
+- **Charts** — Recharts
+- **Testing** — Jest, React Testing Library
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Install & Run
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Requires Node.js 18+.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+cd my-real-estate
+npm install
+npm run dev
+```
 
-## Deploy on Vercel
+Create a `.env.local` file in `my-real-estate/` with your Supabase credentials:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_KEY=...
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Tests
+
+```bash
+cd my-real-estate
+npm test
+```
+
+Tests cover rendering, user interactions, Supabase calls, and core logic (condition scoring, valuation breakdown, document upload/delete).
