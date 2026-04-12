@@ -13,8 +13,7 @@ jest.mock('@/app/lib/supabase', () => ({
 
 const mockGetUser = jest.mocked(supabase.auth.getUser)
 const mockFrom = supabase.from as jest.Mock
-const mockStorageFrom = (supabase.storage as unknown as { from: jest.Mock })
-    .from
+const mockStorageFrom = (supabase.storage as unknown as { from: jest.Mock }).from
 
 function makeChain(chainResolved: unknown) {
     const chain = Object.assign(Promise.resolve(chainResolved), {
@@ -57,12 +56,7 @@ beforeEach(() => {
     mockStorageFrom.mockReturnValue({
         upload: jest.fn().mockResolvedValue({ error: null }),
         remove: jest.fn().mockResolvedValue({ error: null }),
-        createSignedUrl: jest
-            .fn()
-            .mockResolvedValue({
-                data: { signedUrl: 'http://test' },
-                error: null,
-            }),
+        createSignedUrl: jest.fn().mockResolvedValue({ data: { signedUrl: 'http://test' }, error: null }),
     })
 })
 
@@ -90,6 +84,35 @@ describe('Documents', () => {
         await waitFor(() => {
             expect(screen.getByText('2')).toBeInTheDocument()
         })
+    })
+
+    it('delete button calls storage.remove with the correct file path', async () => {
+        const mockRemove = jest.fn().mockResolvedValue({ error: null })
+        mockStorageFrom.mockReturnValue({ upload: jest.fn(), remove: mockRemove, createSignedUrl: jest.fn() })
+        mockFrom.mockReturnValue(makeChain({ data: mockDocs }))
+        render(<Documents />)
+        await waitFor(() => screen.getAllByTitle('Delete'))
+        await userEvent.click(screen.getAllByTitle('Delete')[0])
+        await waitFor(() => expect(mockRemove).toHaveBeenCalledWith(['user-1/contract.pdf']))
+    })
+
+    it('uploading a file calls storage.upload and inserts into property_docs', async () => {
+        const mockUpload = jest.fn().mockResolvedValue({ error: null })
+        const mockInsert = jest.fn().mockResolvedValue({ error: null })
+        mockStorageFrom.mockReturnValue({ upload: mockUpload, remove: jest.fn(), createSignedUrl: jest.fn() })
+        mockFrom.mockImplementation((table: string) => {
+            const chain = makeChain({ data: [] })
+            if (table === 'property_docs') chain.insert = mockInsert
+            return chain
+        })
+        const { container } = render(<Documents />)
+        await waitFor(() => container.querySelector('input[type="file"]'))
+        const file = new File(['content'], 'lease.pdf', { type: 'application/pdf' })
+        await userEvent.upload(container.querySelector('input[type="file"]') as HTMLInputElement, file)
+        await waitFor(() => expect(mockUpload).toHaveBeenCalled())
+        expect(mockInsert).toHaveBeenCalledWith(
+            expect.objectContaining({ name: 'lease.pdf', tag: 'Other' })
+        )
     })
 
     it('search term filters visible documents', async () => {

@@ -29,6 +29,18 @@ function makeChain(chainResolved: unknown, maybeSingleResolved?: unknown) {
 
 const mockUser = { id: 'user-1', email: 'test@example.com' }
 const mockProperty = { address: '10 Test Street', postcode: 'W9 1JH', property_type: 'Flat', bedrooms: 2 }
+const mockTransactions = [
+    { pricePaid: 300000, transactionDate: '2024-01-01' },
+    { pricePaid: 400000, transactionDate: '2024-06-01' },
+]
+
+const mockFetch = (transactions = mockTransactions) => {
+    global.fetch = jest.fn().mockImplementation((url: string) =>
+        String(url).includes('/api/valuation')
+            ? Promise.resolve({ json: () => Promise.resolve({ data: transactions }) })
+            : Promise.resolve({ json: () => Promise.resolve({ data: { hpIndex: { result: { primaryTopic: {} } } } }) })
+    ) as jest.Mock
+}
 
 beforeEach(() => {
     jest.clearAllMocks()
@@ -44,17 +56,28 @@ describe('Valuation', () => {
         })
     })
 
-    it('shows error when no comparable transactions returned', async () => {
+    it('does not render valuation breakdown when no transactions returned', async () => {
         mockFrom.mockImplementation((table: string) => {
             if (table === 'user_property') return makeChain(null, { data: mockProperty })
             return makeChain(null, { data: null })
         })
-        global.fetch = jest.fn().mockResolvedValue({
-            json: jest.fn().mockResolvedValue({ data: [] }),
-        }) as jest.Mock
+        mockFetch([])
         render(<Valuation />)
+        await waitFor(() => screen.getByText('10 Test Street'))
+        expect(screen.queryByText('Estimated Market Value')).not.toBeInTheDocument()
+    })
+
+    it('renders breakdown with condition adjustment and correct estimated value', async () => {
+        mockFrom.mockImplementation((table: string) => {
+            if (table === 'user_property') return makeChain(null, { data: mockProperty })
+            return makeChain(null, { data: { ratings: { adjustmentPercent: 0.05 } } })
+        })
+        mockFetch()
+        render(<Valuation />)
+        // base 350000, marketTrend 0.05 (mocked), conditionAdj 0.05 → 350000 * 1.10 = 385000
         await waitFor(() => {
-            expect(screen.getByText(/No comparable transactions/)).toBeInTheDocument()
+            expect(screen.getByText(/Condition Adjustment/)).toBeInTheDocument()
+            expect(screen.getAllByText('£385,000')[0]).toBeInTheDocument()
         })
     })
 
@@ -63,12 +86,7 @@ describe('Valuation', () => {
             if (table === 'user_property') return makeChain(null, { data: mockProperty })
             return makeChain(null, { data: { ratings: { adjustmentPercent: 0.05 } } })
         })
-        global.fetch = jest.fn().mockImplementation((url: string) => {
-            if (String(url).includes('/api/valuation')) {
-                return Promise.resolve({ json: () => Promise.resolve({ data: [{ pricePaid: 300000 }, { pricePaid: 400000 }] }) })
-            }
-            return Promise.resolve({ json: () => Promise.resolve({ data: { hpIndex: { result: { primaryTopic: {} } } } }) })
-        }) as jest.Mock
+        mockFetch()
         render(<Valuation />)
         await waitFor(() => {
             expect(screen.getByText('10 Test Street')).toBeInTheDocument()
