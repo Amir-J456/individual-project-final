@@ -23,7 +23,7 @@ export async function getSharedCache(
             return { data: cached.data[dataKey], source: 'cache_response' }
     }
     const fetched = await fetchFn()
-
+    // api returns nothing as empty results arent cached into the db.
     if (Array.isArray(fetched) ? fetched.length === 0 : fetched == null)
         return { data: fetched, source: 'new' }
 
@@ -35,13 +35,11 @@ export async function getSharedCache(
             .update({ data: merged, fetched_at: new Date().toISOString() })
             .eq('postcode', postcode)
     } else {
-        await supabase
-            .from('property_market_info')
-            .insert({
-                postcode,
-                data: merged,
-                fetched_at: new Date().toISOString(),
-            })
+        await supabase.from('property_market_info').insert({
+            postcode,
+            data: merged,
+            fetched_at: new Date().toISOString(),
+        })
     }
     return { data: fetched, source: 'new' }
 }

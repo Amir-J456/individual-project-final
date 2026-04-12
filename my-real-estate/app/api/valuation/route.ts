@@ -11,7 +11,8 @@ const unwrap = (val: any): any => {
     if (typeof val === 'object' && '_value' in val) return val._value
     return val
 }
-
+//unwrapping raw data from the HM land registry is necessary since it returns linked data,
+// objects/arrays, so unwrapping is used to find the value
 const formatTransaction = (item: any) => ({
     ...item,
     pricePaid: Number(unwrap(item.pricePaid)),

@@ -124,11 +124,11 @@ export default function MarketAnalysisInsights() {
                     volume: count,
                 }))
         )
-
-        const cutoff = latestYear ? String(Number(latestYear) - 3) : '0'
+        // Bar chart for visibility, limited to last 3 years data since older data is unnecessary and it hampers the avg.
+        const cutOff = latestYear ? String(Number(latestYear) - 3) : '0'
         const recent = transactionData.filter((t) => {
             const d = new Date(t.transactionDate)
-            return !isNaN(d.getTime()) && String(d.getFullYear()) >= cutoff
+            return !isNaN(d.getTime()) && String(d.getFullYear()) >= cutOff
         })
         const pool = recent.length > 0 ? recent : transactionData
         const typeMap: Record<string, { total: number; count: number }> = {}

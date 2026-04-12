@@ -26,13 +26,11 @@ export function Valuation() {
             .select('postcode')
             .eq('user_id', user.id)
             .maybeSingle()
-        if (propertyInfo?.postcode) {
-            const district = propertyInfo.postcode.split(' ')[0]
+        if (propertyInfo?.postcode)
             await supabase
                 .from('property_market_info')
                 .delete()
-                .eq('postcode', district)
-        }
+                .eq('postcode', propertyInfo.postcode)
         setPropertyBreakdown(null)
         setError('')
         fetchValuation()
