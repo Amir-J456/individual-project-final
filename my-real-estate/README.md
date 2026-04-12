@@ -57,6 +57,12 @@ my-real-estate/
 
 ---
 
+## DISCLAIMER:
+
+- Database is hosted on supabase, but for reference i have put the code in the schema.sql
+
+---
+
 ## Install & Run
 
 Requires Node.js 18+.
