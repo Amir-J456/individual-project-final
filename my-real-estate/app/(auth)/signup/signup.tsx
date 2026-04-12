@@ -52,12 +52,14 @@ export function Signup() {
         router.push('/onboarding')
     }
     const GoogleAuth = async () => {
-        await supabase.auth.signInWithOAuth({
+        const { error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
                 redirectTo: `${window.location.origin}/onboarding`,
+                skipBrowserRedirect: false,
             },
         })
+        if (error) console.error(error)
     }
     return (
         <div className={styles.signInPage}>
