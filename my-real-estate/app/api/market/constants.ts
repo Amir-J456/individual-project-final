@@ -1,5 +1,6 @@
 const getHpimonthCalc = () => {
     const hpiDate = new Date()
+    //HmM land registery data for house price index is 3 months behind, hence the -3.
     hpiDate.setMonth(hpiDate.getMonth() - 3)
     const hpiY = hpiDate.getFullYear()
     const hpiMonthNew = String(hpiDate.getMonth() + 1).padStart(2, '0')
@@ -14,6 +15,7 @@ export const ukHpi_Url = (month: string) =>
 export const hpiMonth = getHpimonthCalc()
 
 export const getMarketTrend = (hpiData: Record<string, unknown>): number => {
+    //checks annual percentages, if not found then it will fallback onto monthly percentages for the market trend percentage.
     const annualChange = hpiData?.['ukhpi:percentageAnnualChange'] as number
     if (annualChange != null && !isNaN(Number(annualChange))) {
         return parseFloat((Number(annualChange) / 100).toFixed(4))
