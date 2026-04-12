@@ -59,7 +59,7 @@ my-real-estate/
 
 ## DISCLAIMER:
 
-- Database is hosted on supabase, but for reference i have put the code in the schema.sql
+- **Database is hosted on supabase, but for reference i have put the code in the schema.sql**
 
 ---
 
