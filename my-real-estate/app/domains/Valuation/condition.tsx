@@ -48,28 +48,28 @@ export function Condition() {
 
     const handleSave = async () => {
         setIsSaving(true)
-        const {
-            data: { user },
-        } = await supabase.auth.getUser()
-        if (!user) {
+        try {
+            const {
+                data: { user },
+            } = await supabase.auth.getUser()
+            if (!user) return
+            const yesCount = Object.values(assessmentResp).filter(
+                (r) => r === 'yes'
+            ).length
+            const adjustmentPerc = parseFloat(
+                ((yesCount / ASSESSMENT_ITEMS.length) * 0.1).toFixed(4)
+            )
+            await supabase.from('property_valuations').upsert(
+                {
+                    user_id: user.id,
+                    ratings: { assessmentResp, adjustmentPercent: adjustmentPerc },
+                },
+                { onConflict: 'user_id' }
+            )
+            setIsSaved(true)
+        } finally {
             setIsSaving(false)
-            return
         }
-        const yesCount = Object.values(assessmentResp).filter(
-            (r) => r === 'yes'
-        ).length
-        const adjustmentPerc = parseFloat(
-            ((yesCount / ASSESSMENT_ITEMS.length) * 0.1).toFixed(4)
-        )
-        await supabase.from('property_valuations').upsert(
-            {
-                user_id: user.id,
-                ratings: { assessmentResp, adjustmentPercent: adjustmentPerc },
-            },
-            { onConflict: 'user_id' }
-        )
-        setIsSaving(false)
-        setIsSaved(true)
     }
 
     const yesCount = Object.values(assessmentResp).filter(
@@ -84,17 +84,8 @@ export function Condition() {
         (answeredCount / ASSESSMENT_ITEMS.length) * 100
     )
 
-    const getScoreLabel = (s: number) => {
-        if (s >= 8) return 'Excellent'
-        if (s >= 6) return 'Good'
-        if (s >= 4) return 'Fair'
-        return 'Needs Attention'
-    }
-    const getScoreStyle = (s: number) => {
-        if (s >= 8) return styles.pos
-        if (s >= 4) return styles.mid
-        return styles.neg
-    }
+    const scoreLabel = score >= 8 ? 'Excellent' : score >= 6 ? 'Good' : score >= 4 ? 'Fair' : 'Needs Attention'
+    const scoreStyle = score >= 8 ? styles.pos : score >= 4 ? styles.mid : styles.neg
 
     const currentItem =
         currentStep !== null && currentStep < ASSESSMENT_ITEMS.length
@@ -134,15 +125,15 @@ export function Condition() {
                                 Condition Score
                             </p>
                             <p
-                                className={`${styles.scoreCellValue} ${answeredCount > 0 ? getScoreStyle(score) : ''}`}
+                                className={`${styles.scoreCellValue} ${answeredCount > 0 ? scoreStyle : ''}`}
                             >
                                 {answeredCount > 0 ? `${score}/10` : '—'}
                             </p>
                             {answeredCount > 0 && (
                                 <p
-                                    className={`${styles.scoreLabel} ${getScoreStyle(score)}`}
+                                    className={`${styles.scoreLabel} ${scoreStyle}`}
                                 >
-                                    {getScoreLabel(score)}
+                                    {scoreLabel}
                                 </p>
                             )}
                         </div>
@@ -175,6 +166,7 @@ export function Condition() {
                         onClick={() => {
                             setAssessmentResp({})
                             setIsSaved(false)
+                            setIsSaving(false)
                             setCurrentStep(0)
                         }}
                     >
@@ -246,14 +238,14 @@ export function Condition() {
                                 Condition Score
                             </p>
                             <p
-                                className={`${styles.scoreCellValue} ${getScoreStyle(score)}`}
+                                className={`${styles.scoreCellValue} ${scoreStyle}`}
                             >
                                 {score}/10
                             </p>
                             <p
-                                className={`${styles.scoreLabel} ${getScoreStyle(score)}`}
+                                className={`${styles.scoreLabel} ${scoreStyle}`}
                             >
-                                {getScoreLabel(score)}
+                                {scoreLabel}
                             </p>
                         </div>
                         <div className={styles.scoreCell}>
@@ -288,6 +280,7 @@ export function Condition() {
                                 setAssessmentResp({})
                                 setCurrentStep(0)
                                 setIsSaved(false)
+                                setIsSaving(false)
                             }}
                         >
                             Retake

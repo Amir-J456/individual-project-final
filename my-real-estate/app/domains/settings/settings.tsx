@@ -119,6 +119,7 @@ export default function Settings() {
                 : Promise.resolve(),
         ])
         router.push('/onboarding')
+        router.refresh()
     }
 
     return (
